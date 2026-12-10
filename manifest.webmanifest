@@ -1,0 +1,31 @@
+{
+  "name": "رحلة النجوم — لعبة الصاروخ",
+  "short_name": "رحلة النجوم",
+  "description": "لعبة صاروخ عربية للموبايل: دمّر النيازك، اجمع النجوم، اهزم زعماء الكون، وطوّر صاروخك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "portrait",
+  "background_color": "#040611",
+  "theme_color": "#080d20",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshot-home.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "الشاشة الرئيسية" },
+    { "src": "screenshot-play.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "اللعب وتدمير النيازك" },
+    { "src": "screenshot-boss.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "معركة الزعيم" },
+    { "src": "screenshot-shop.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "متجر التطويرات" }
+  ],
+  "shortcuts": [
+    { "name": "ابدأ اللعب", "short_name": "لعب", "url": "./index.html?autostart=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "تطويرات الصاروخ", "short_name": "المتجر", "url": "./index.html?shop=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
