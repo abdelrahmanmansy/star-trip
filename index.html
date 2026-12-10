@@ -810,6 +810,7 @@ let novaCharges = 2, novaCool = 0;
 let rockTimer = 0, starTimer = 0, powerTimer = 0, grace = 0, showerTimer = 0;
 let runCommitted = true;
 let shake = 0;
+let challengeTimer = 0;
 let effectsKey = '';
 const player = { x: 0, y: 0, target: 0, tilt: 0, invuln: 0, r: 13 };
 let stars = [], rocks = [], powerups = [], particles = [], floaters = [], pendingRocks = [];
@@ -1435,14 +1436,14 @@ function startGame() {
   rockTimer = 1.35;
   starTimer = 0.45;
   powerTimer = 12;
-  grace = 1.2;
+  grace = 0.8;
   showerTimer = 0;
   shake = 0;
   runCommitted = false;
   effectsKey = '';
   fireTimer = 0.3;
   boss = null;
-  comet = null; cometTimer = 14;
+  comet = null; cometTimer = 8; challengeTimer = 15;
   bullets = []; enemyShots = [];
   bossHpShown = -1;
   stars = []; rocks = []; powerups = []; particles = []; floaters = []; pendingRocks = [];
@@ -1564,8 +1565,9 @@ function goHome() {
 }
 
 /* ---------- التوليد ---------- */
+function dangerRank() { return Math.max(level - 1, Math.floor(gameTime / 16)); }
 function rockInterval() {
-  return Math.max(0.42, 1.0 - (level - 1) * 0.05) * rand(0.82, 1.18);
+  return Math.max(0.32, 0.84 - dangerRank() * 0.065) * rand(0.84, 1.16);
 }
 function starInterval() {
   return Math.max(0.36, 0.6 - (level - 1) * 0.012) * rand(0.85, 1.15);
@@ -1574,18 +1576,18 @@ function starInterval() {
 function spawnRock(xOverride, forcedType) {
   let type = forcedType;
   if (!type) {
-    const roll = Math.random();
-    if (level >= 2 && roll < 0.2) type = 'fast';
-    else if (roll < 0.35) type = 'big';
-    else if (level >= 2 && roll < 0.48) type = 'wobble';
+    const roll = Math.random(), rank = dangerRank();
+    if (roll < 0.14 + Math.min(0.16, rank * 0.025)) type = 'fast';
+    else if (roll < 0.34) type = 'big';
+    else if (rank >= 1 && roll < 0.57) type = 'wobble';
     else type = 'normal';
   }
   let r, speed;
-  if (type === 'fast') { r = rand(9, 12); speed = rand(230, 280); }
-  else if (type === 'big') { r = rand(26, 34); speed = rand(95, 125); }
-  else if (type === 'wobble') { r = rand(16, 21); speed = rand(115, 140); }
-  else { r = rand(14, 22); speed = rand(140, 180); }
-  speed = Math.min(430, speed + (level - 1) * 9);
+  if (type === 'fast') { r = rand(9, 12); speed = rand(270, 320); }
+  else if (type === 'big') { r = rand(26, 34); speed = rand(120, 150); }
+  else if (type === 'wobble') { r = rand(16, 21); speed = rand(125, 155); }
+  else { r = rand(14, 22); speed = rand(170, 210); }
+  speed = Math.min(560, speed + dangerRank() * 16);
 
   const margin = r + 16;
   let x = xOverride != null ? xOverride : rand(margin, W - margin);
@@ -1636,13 +1638,14 @@ function spawnPower(x, y, forcedType) {
 
 function queueShower() {
   const slots = 7;
-  let gap = Math.round((player.x / W) * (slots - 1));
-  gap = clamp(gap, 1, slots - 3);
+  const playerGap = clamp(Math.round((player.x / W) * (slots - 1)), 1, slots - 3);
+  let gap = Math.floor(rand(1, slots - 3));
+  if (Math.abs(gap - playerGap) < 1) gap = gap === 1 ? 3 : 1;
   for (let i = 0; i < slots; i++) {
     if (i === gap || i === gap + 1) continue;
     pendingRocks.push({ x: (i + 0.5) / slots * W, delay: 0.15 + Math.random() * 0.55 });
   }
-  showBanner('وابل نيازك', 'احترس من الصفوف', 'pink', 1500);
+  showBanner('اختبار تفادي!', 'انقل الصاروخ للممر الآمن', 'pink', 1900);
   sfx('warning');
 }
 
@@ -1979,7 +1982,7 @@ function collectStar(s) {
     vibrate([15, 30, 15]);
   }
 
-  const next = 1 + Math.floor(starsCollected / 10);
+  const next = 1 + Math.floor(starsCollected / 8);
   if (next > level) levelUp(next);
   $('hint').classList.remove('show');
 }
@@ -2004,18 +2007,18 @@ function levelUp(n) {
 }
 
 function spawnComet() {
-  if (comet || boss || level < 2) return;
-  const r=23,hp=5+Math.floor(level/4);
-  comet={x:rand(r+16,W-r-16),y:-r*2,r,hp,maxHp:hp,speed:54+level*1.4,t:0,time:9,flash:0};
+  if (comet || boss) return;
+  const r=25,hp=8+Math.floor(dangerRank()/2);
+  comet={x:rand(r+16,W-r-16),y:-r*2,r,hp,maxHp:hp,speed:76+dangerRank()*5,t:0,time:8.5,flash:0};
   showBanner('مذنب صائد!','صوّب نحوه أو اهرب — تدميره يمنحك درعًا','pink',2200); sfx('warning'); vibrate([20,35,20]);
 }
 function damageComet(dmg,x,y) {
   if(!comet)return; comet.hp-=dmg; comet.flash=.12; burst(x,y,'#f0c27a',5,100);
-  if(comet.hp<=0){const c=comet;comet=null;score+=35;awardStars(10);shield=1;addFloater(c.x,c.y,'+٣٥ ودرع!','#f0c27a',18);burst(c.x,c.y,'#e8a33d',28,250);showBanner('صيد مذهل!','٣٥ نقطة + ١٠ نجوم + درع','',1800);$('score').textContent=ar(score);sfx('bossDown');vibrate([18,40,18]);updateEffects(true);cometTimer=rand(25,32);}
+  if(comet.hp<=0){const c=comet;comet=null;score+=35;awardStars(10);shield=1;addFloater(c.x,c.y,'+٣٥ ودرع!','#f0c27a',18);burst(c.x,c.y,'#e8a33d',28,250);showBanner('صيد مذهل!','٣٥ نقطة + ١٠ نجوم + درع','',1800);$('score').textContent=ar(score);sfx('bossDown');vibrate([18,40,18]);updateEffects(true);cometTimer=rand(18,24);}
 }
 function updateComet(dt) {
   if(!comet)return; comet.t+=dt;comet.time-=dt;comet.flash=Math.max(0,comet.flash-dt);comet.y+=comet.speed*dt;
-  comet.x=clamp(comet.x+Math.sin(comet.t*2.5)*42*dt+clamp(player.x-comet.x,-60,60)*.12*dt,comet.r+10,W-comet.r-10);
+  comet.x=clamp(comet.x+Math.sin(comet.t*2.5)*54*dt+clamp(player.x-comet.x,-80,80)*.42*dt,comet.r+10,W-comet.r-10);
   if(player.invuln<=0&&Math.hypot(comet.x-player.x,comet.y-player.y)<comet.r*.78+player.r){handleHit(comet);if(state!=='playing')return;}
   if(comet&&(comet.time<=0||comet.y>H*.76)){const c=comet;comet=null;burst(c.x,c.y,'#e8a33d',18,180);showBanner('المذنب هرب!','وابل نيازك في الطريق','pink',1500);showerTimer=.65;sfx('warning');}
 }
@@ -2126,7 +2129,7 @@ function updatePlayer(dt) {
 function updateSpawns(dt) {
   if (grace > 0) { grace -= dt; return; }
   if (!boss) {
-    if (level >= 2 && !comet) { cometTimer -= dt; if (cometTimer <= 0) { spawnComet(); cometTimer = rand(25,32); } }
+    if (!comet) { cometTimer -= dt; if (cometTimer <= 0) { spawnComet(); cometTimer = rand(18,24); } }
     rockTimer -= dt;
     if (rockTimer <= 0) {
       spawnRock();
@@ -2233,6 +2236,10 @@ function updateParticles(dt) {
 
 function updateGame(dt) {
   gameTime += dt;
+  if (!boss && !comet) {
+    challengeTimer -= dt;
+    if (challengeTimer <= 0 && !pendingChoice) { queueShower(); challengeTimer = rand(18, 23); }
+  }
   if (showerTimer > 0 && !boss) {
     showerTimer -= dt;
     if (showerTimer <= 0) queueShower();
