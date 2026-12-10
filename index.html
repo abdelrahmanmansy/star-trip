@@ -2241,7 +2241,7 @@ function updateGame(dt) {
   gameTime += dt;
   if (!boss && !comet) {
     challengeTimer -= dt;
-    if (challengeTimer <= 0 && !pendingChoice) { queueShower(); challengeTimer = rand(18, 23); }
+    if (challengeTimer <= 0) { queueShower(); challengeTimer = rand(18, 23); }
   }
   if (showerTimer > 0 && !boss) {
     showerTimer -= dt;
