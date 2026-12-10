@@ -67,7 +67,7 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
 }
 .hud.hidden{opacity:0;pointer-events:none}
 .hud button{pointer-events:auto}
-.hud-side{width:72px;display:flex;align-items:center;flex:none}
+.hud-side{width:104px;display:flex;align-items:center;flex:none}
 .hud-side.end{justify-content:flex-end}
 .icon-btn{
   width:44px;height:44px;border-radius:6px;border:1px solid var(--line);
@@ -580,9 +580,9 @@ const POWER_TYPES = [
 const powerById = id => POWER_TYPES.find(p => p.id === id);
 
 const UPGRADES = [
-  { id: 'gun', icon: 'bolt', name: 'مدفع أسرع', desc: ['طلقات عادية', 'إطلاق أسرع', 'طلقة مزدوجة', 'مزدوجة وصاروخية'], costs: [25, 60, 120], max: 3 },
-  { id: 'hull', icon: 'layers', name: 'هيكل إضافي', desc: 'ابدأ الرحلة بـ٤ قلوب', costs: [150], max: 1 },
-  { id: 'shield', icon: 'shield', name: 'درع البداية', desc: 'ابدأ كل رحلة بدرع واقٍ', costs: [90], max: 1 }
+  { id: 'gun', icon: 'bolt', name: 'مدفع الصاروخ', desc: ['مدفع أساسي', 'مدفع أسرع مع فوهات جانبية', 'مدفع مزدوج', 'ثلاث فوهات إطلاق', 'خمسة فوهات إطلاق', 'نواة طاقة وضرر مضاعف'], costs: [60, 180, 420, 950, 2000], max: 5 },
+  { id: 'hull', icon: 'layers', name: 'تدريع الهيكل', desc: ['هيكل أساسي', '٤ قلوب وصفائح جانبية', '٥ قلوب وتدريع إضافي', '٦ قلوب وهيكل ثقيل'], costs: [220, 360, 1200], max: 3 },
+  { id: 'shield', icon: 'shield', name: 'درع البداية', desc: ['بدون درع دائم', 'شحنة درع واحدة', 'شحنتا درع', '٣ شحنات درع'], costs: [180, 750, 1800], max: 3 }
 ];
 
 /* ---------- المهام اليومية ---------- */
@@ -1027,6 +1027,43 @@ function drawShip(x, y, scale, alpha, tilt, sk) {
   ctx.fillRect(-8.5, -26, 3.2, 36);
   ctx.restore();
 
+  const gunLevel = Math.min(5, Number(store.upgrades.gun) || 0);
+  const hullLevel = Math.min(3, Number(store.upgrades.hull) || 0);
+  if (hullLevel > 0) {
+    ctx.fillStyle = hullLevel >= 2 ? '#e8a33d' : '#9aaab4';
+    for (const side of [-1, 1]) {
+      for (let plate = 0; plate < hullLevel; plate++) {
+        const py = -1 + plate * 5;
+        ctx.beginPath();
+        ctx.moveTo(side * 8, py - 2); ctx.lineTo(side * 15, py);
+        ctx.lineTo(side * 14, py + 4); ctx.lineTo(side * 8, py + 3);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+  if (gunLevel >= 1) {
+    ctx.fillStyle = gunLevel >= 5 ? '#e8a33d' : s.fin;
+    ctx.strokeStyle = OUT; ctx.lineWidth = 1.4;
+    for (const side of [-1, 1]) {
+      roundRect(side * 12 - 2.3, -1, 4.6, gunLevel >= 2 ? 13 : 9, 1.8);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = gunLevel >= 5 ? '#fff0c5' : '#f0c27a';
+      ctx.fillRect(side * 12 - 1, -4, 2, 3);
+      ctx.fillStyle = gunLevel >= 5 ? '#e8a33d' : s.fin;
+    }
+  }
+  if (gunLevel >= 3) {
+    ctx.strokeStyle = '#f0c27a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-5, 5); ctx.lineTo(-5, 13); ctx.moveTo(5, 5); ctx.lineTo(5, 13); ctx.stroke();
+  }
+  if (gunLevel >= 4) {
+    ctx.fillStyle = '#e8a33d'; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2;
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(side * 18, 2); ctx.lineTo(side * 22, 9); ctx.lineTo(side * 18, 14); ctx.lineTo(side * 16, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (gunLevel >= 5) { drawGlow('#e8a33d', 0, 1, 12, .4); }
+
   ctx.strokeStyle = 'rgba(9,13,16,.5)';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
@@ -1062,10 +1099,22 @@ function drawShip(x, y, scale, alpha, tilt, sk) {
 }
 
 function shipSVG(s) {
+  const active = s.id === store.skin;
+  const gun = active ? Math.min(5, Number(store.upgrades.gun) || 0) : 0;
+  const hull = active ? Math.min(3, Number(store.upgrades.hull) || 0) : 0;
+  const shieldLevel = active ? Math.min(3, Number(store.upgrades.shield) || 0) : 0;
+  const shieldRings = Array.from({ length: shieldLevel }, (_, i) => `<circle cx="32" cy="30" r="${24 + i * 3}" fill="none" stroke="#7fb2d6" stroke-opacity="${.8 - i * .18}" stroke-width="1.5"/>`).join('');
+  const gunPods = gun >= 1 ? `<rect x="17" y="28" width="5" height="${gun >= 2 ? 15 : 11}" rx="1.5" fill="${gun >= 5 ? '#e8a33d' : s.fin}" stroke="#090d10" stroke-width="1.5"/><rect x="42" y="28" width="5" height="${gun >= 2 ? 15 : 11}" rx="1.5" fill="${gun >= 5 ? '#e8a33d' : s.fin}" stroke="#090d10" stroke-width="1.5"/>` : '';
+  const extraCannons = gun >= 3 ? `<path d="M25 31v10M39 31v10" stroke="#f0c27a" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  const heavyPods = gun >= 4 ? `<path d="M17 30l-4 5v8l4-2M47 30l4 5v8l-4-2" fill="#e8a33d" stroke="#090d10" stroke-width="1.5"/>` : '';
+  const armor = hull >= 1 ? `<path d="M22 34l-5 3 2 5 5-2M42 34l5 3-2 5-5-2" fill="${hull >= 2 ? '#e8a33d' : '#9aaab4'}" stroke="#090d10" stroke-width="1.5"/>` : '';
+  const heavyArmor = hull >= 3 ? `<path d="M23 40h18v4H23z" fill="#f0c27a" stroke="#090d10" stroke-width="1.2"/>` : '';
   return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${shieldRings}
     <path d="M32 62c3.4-4 4.4-8.4 4.4-13.4h-8.8c0 5 1 9.4 4.4 13.4z" fill="${s.flame}" opacity=".9"/>
     <path d="M25 38L13 49l1 6 11-4zM39 38l12 11-1 6-11-4z" fill="${s.fin}" stroke="#090d10" stroke-width="2" stroke-linejoin="round"/>
     <path d="M32 5c8 7.4 11 17 10.4 27.4l-.6 9.6H22.2l-.6-9.6C21 22 24 12.4 32 5z" fill="${s.body}" stroke="#090d10" stroke-width="2"/>
+    ${armor}${heavyArmor}${gunPods}${extraCannons}${heavyPods}
     <path d="M32 9c4 4 6.4 9 7.2 14.6L38 32h-5z" fill="#ffffff" opacity=".16"/>
     <rect x="26.6" y="40.6" width="10.8" height="6" rx="2" fill="#1a232a" stroke="#090d10" stroke-width="1.6"/>
     <circle cx="32" cy="26" r="7.6" fill="#080f14"/>
@@ -1422,8 +1471,8 @@ function startGame() {
   score = 0;
   starsCollected = 0;
   level = 1;
-  hearts = 3 + (store.upgrades.hull ? 1 : 0);
-  shield = store.upgrades.shield ? 1 : 0;
+  hearts = 3 + Math.min(3, Number(store.upgrades.hull) || 0);
+  shield = Math.min(3, Number(store.upgrades.shield) || 0);
   combo = 0;
   comboTimer = 0;
   maxComboRun = 1;
@@ -1651,12 +1700,12 @@ function queueShower() {
 
 /* ---------- المدفع والزعيم ---------- */
 function fireDelay() {
-  const base = [0.3, 0.24, 0.19, 0.15][store.upgrades.gun] || 0.3;
+  const base = [0.3, 0.27, 0.24, 0.21, 0.18, 0.15][Math.min(5, Number(store.upgrades.gun) || 0)] || 0.3;
   return base * (gameTime < overdriveUntil ? 0.55 : 1);
 }
 function fireBullet() {
-  const g = store.upgrades.gun;
-  const hot = gameTime < overdriveUntil;
+  const g = Math.min(5, Number(store.upgrades.gun) || 0);
+  const hot = gameTime < overdriveUntil || g >= 5;
   let ax = 0, ay = -1;
   const target = boss && !boss.entering ? boss : null;
   if (target) {
@@ -1674,7 +1723,9 @@ function fireBullet() {
       r: hot ? 4 : 3.4, life: 2.2, dmg: hot ? 2 : 1, hot
     });
   };
-  if (hot) { mk(0, -0.16); mk(0, 0); mk(0, 0.16); }
+  if (gameTime < overdriveUntil) { mk(0, -0.16); mk(0, 0); mk(0, 0.16); }
+  else if (g >= 4) { mk(-14, -0.16); mk(-7, -0.08); mk(0, 0); mk(7, 0.08); mk(14, 0.16); }
+  else if (g >= 3) { mk(-10, -0.08); mk(0, 0); mk(10, 0.08); }
   else if (g >= 2) { mk(-7, 0); mk(7, 0); }
   else mk(0, 0);
   sfx('shoot');
@@ -1997,7 +2048,7 @@ function levelUp(n) {
   vibrate(20);
   showBanner('المرحلة ' + ar(n), phaseFor(n), '', 1500);
   if (n > 1 && n % 3 === 0) showerTimer = 0.9;
-  if (n % 5 === 0 && hearts < 4) {
+  if (n % 5 === 0 && hearts < 3 + Math.min(3, Number(store.upgrades.hull) || 0)) {
     hearts++;
     renderHearts(true);
     addFloater(player.x, player.y - 34, '+ قلب', '#e5645c', 18);
@@ -2029,8 +2080,9 @@ function updateComet(dt) {
 function applyPower(p) {
   const d = powerById(p.type);
   if (p.type === 'shield') {
-    if (shield) score += 5;
-    shield = 1;
+    const capacity = Math.max(1, Math.min(3, Number(store.upgrades.shield) || 0));
+    if (shield >= capacity) score += 5;
+    shield = capacity;
     addFloater(player.x, player.y - 34, 'درع!', d.color, 17);
   } else if (p.type === 'magnet') {
     magnetUntil = gameTime + 8;
@@ -2042,7 +2094,7 @@ function applyPower(p) {
     slowUntil = gameTime + 6;
     addFloater(player.x, player.y - 34, 'إبطاء الزمن!', d.color, 17);
   } else if (p.type === 'heart') {
-    hearts = Math.min(4, hearts + 1);
+    hearts = Math.min(3 + Math.min(3, Number(store.upgrades.hull) || 0), hearts + 1);
     renderHearts(true);
     addFloater(player.x, player.y - 34, '+قلب', d.color, 17);
   } else if (p.type === 'over') {
@@ -2068,7 +2120,7 @@ function handleHit(r) {
   comboTimer = 0;
   updateComboUI();
   if (shield > 0) {
-    shield = 0;
+    shield = Math.max(0, shield - 1);
     player.invuln = 1;
     shake = 10;
     burst(r.x, r.y, '#7fb2d6', 18, 210);
@@ -2293,7 +2345,7 @@ function refreshHUD() {
 function renderHearts(pop) {
   const el = $('hearts');
   let html = '';
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     const filled = i < hearts;
     html += `<span class="heart ${filled ? '' : 'lost'} ${filled && pop ? 'pop' : ''}">${ico('heart')}</span>`;
   }
@@ -2318,7 +2370,7 @@ function updateEffects(force) {
     return;
   }
   const chips = [];
-  if (shield > 0) chips.push({ k: 's', h: `<div class="effect">${ico('shield')} درع</div>` });
+  if (shield > 0) chips.push({ k: 's' + shield, h: `<div class="effect">${ico('shield')} درع ×${ar(shield)}</div>` });
   if (gameTime < magnetUntil) chips.push({ k: 'm' + Math.ceil(magnetUntil - gameTime), h: `<div class="effect">${ico('magnet')} ${ar(Math.ceil(magnetUntil - gameTime))}</div>` });
   if (gameTime < doubleUntil) chips.push({ k: 'd' + Math.ceil(doubleUntil - gameTime), h: `<div class="effect">${ico('double')} ×٢ ${ar(Math.ceil(doubleUntil - gameTime))}</div>` });
   if (gameTime < slowUntil) chips.push({ k: 'w' + Math.ceil(slowUntil - gameTime), h: `<div class="effect">${ico('clock')} ${ar(Math.ceil(slowUntil - gameTime))}</div>` });
@@ -2447,7 +2499,7 @@ function buyUpgrade(u, cost) {
   renderShop();
   renderShips();
   $('homeStars').textContent = ar(store.stars);
-  toast(`${u.name} اتطوّر`);
+  toast(`اتطوّر ${u.name} — شوف التغيير على صاروخك`);
   sfx('buy');
   vibrate(12);
 }
@@ -2518,12 +2570,13 @@ function render() {
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      if (shield > 0) {
-        drawGlow('#7fb2d6', player.x, player.y, 44, 0.3);
-        ctx.strokeStyle = 'rgba(127,178,214,.85)';
+      for (let ring = 0; ring < shield; ring++) {
+        const radius = 27 + ring * 7;
+        drawGlow('#7fb2d6', player.x, player.y, radius + 14, 0.22);
+        ctx.strokeStyle = 'rgba(127,178,214,' + (0.85 - ring * 0.16) + ')';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(player.x, player.y, 30, 0, 7);
+        ctx.arc(player.x, player.y, radius, 0, Math.PI * 2);
         ctx.stroke();
       }
       let alpha = 1;
