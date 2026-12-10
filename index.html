@@ -813,7 +813,7 @@ let shake = 0;
 let effectsKey = '';
 const player = { x: 0, y: 0, target: 0, tilt: 0, invuln: 0, r: 13 };
 let stars = [], rocks = [], powerups = [], particles = [], floaters = [], pendingRocks = [];
-let bullets = [], enemyShots = [], boss = null, fireTimer = 0.25;
+let bullets = [], enemyShots = [], boss = null, comet = null, cometTimer = 0, fireTimer = 0.25;
 let bossHpShown = -1;
 
 function skin() { return SKINS.find(s => s.id === store.skin) || SKINS[0]; }
@@ -1142,6 +1142,19 @@ function drawRock(r) {
   ctx.restore();
 }
 
+function drawComet() {
+  if (!comet) return;
+  const c = comet;
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(Math.sin(c.t * 2) * .16);
+  const trail = ctx.createLinearGradient(0, -c.r * 2.8, 0, c.r * .3);
+  trail.addColorStop(0, 'rgba(232,163,61,0)'); trail.addColorStop(1, 'rgba(232,163,61,.68)');
+  ctx.fillStyle = trail; ctx.beginPath(); ctx.moveTo(-c.r*.48,-c.r*.35); ctx.lineTo(0,-c.r*3.2); ctx.lineTo(c.r*.48,-c.r*.35); ctx.closePath(); ctx.fill();
+  drawGlow('#f0c27a',0,0,c.r*1.9,.34); ctx.fillStyle=c.flash>0?'#fff':'#e8a33d'; ctx.strokeStyle='#fff0c5'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(0,0,c.r*.72,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#171006'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('★',0,1);
+  ctx.strokeStyle='rgba(255,255,255,.38)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,c.r*1.15,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,c.hp/c.maxHp)); ctx.stroke(); ctx.restore();
+}
+
 function drawPowerIcon(type, color) {
   ctx.save();
   ctx.strokeStyle = color;
@@ -1429,6 +1442,7 @@ function startGame() {
   effectsKey = '';
   fireTimer = 0.3;
   boss = null;
+  comet = null; cometTimer = 14;
   bullets = []; enemyShots = [];
   bossHpShown = -1;
   stars = []; rocks = []; powerups = []; particles = []; floaters = []; pendingRocks = [];
@@ -1641,8 +1655,9 @@ function fireBullet() {
   const g = store.upgrades.gun;
   const hot = gameTime < overdriveUntil;
   let ax = 0, ay = -1;
-  if (boss && !boss.entering) {
-    const dx = boss.x - player.x, dy = boss.y - player.y;
+  const target = boss && !boss.entering ? boss : comet;
+  if (target) {
+    const dx = target.x - player.x, dy = target.y - player.y;
     const d = Math.hypot(dx, dy) || 1;
     ax = dx / d; ay = dy / d;
   }
@@ -1851,8 +1866,9 @@ function updateEnemyShots(dt) {
 function updateBullets(dt) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
-    if (boss && !boss.entering) {
-      const dx = boss.x - b.x, dy = boss.y - b.y;
+    const target = boss && !boss.entering ? boss : comet;
+    if (target) {
+      const dx = target.x - b.x, dy = target.y - b.y;
       const d = Math.hypot(dx, dy) || 1;
       const k = Math.min(1, dt * 9);
       b.vx += (dx / d * 580 - b.vx) * k;
@@ -1872,6 +1888,7 @@ function updateBullets(dt) {
       continue;
     }
 
+    if (comet && Math.hypot(b.x-comet.x,b.y-comet.y)<comet.r+b.r) { bullets.splice(i,1); damageComet(b.dmg||1,b.x,b.y); continue; }
     let hit = false;
     for (let j = rocks.length - 1; j >= 0; j--) {
       const r = rocks[j];
@@ -1982,8 +1999,25 @@ function levelUp(n) {
     renderHearts(true);
     addFloater(player.x, player.y - 34, '+ قلب', '#e5645c', 18);
   }
-  if (n % 5 === 0 && !boss) spawnBoss(Math.floor(n / 5));
+  if (n % 5 === 0 && !boss) { comet = null; spawnBoss(Math.floor(n / 5)); }
   refreshHUD();
+}
+
+function spawnComet() {
+  if (comet || boss || level < 2) return;
+  const r=23,hp=5+Math.floor(level/4);
+  comet={x:rand(r+16,W-r-16),y:-r*2,r,hp,maxHp:hp,speed:54+level*1.4,t:0,time:9,flash:0};
+  showBanner('مذنب صائد!','صوّب نحوه أو اهرب — تدميره يمنحك درعًا','pink',2200); sfx('warning'); vibrate([20,35,20]);
+}
+function damageComet(dmg,x,y) {
+  if(!comet)return; comet.hp-=dmg; comet.flash=.12; burst(x,y,'#f0c27a',5,100);
+  if(comet.hp<=0){const c=comet;comet=null;score+=35;awardStars(10);shield=1;addFloater(c.x,c.y,'+٣٥ ودرع!','#f0c27a',18);burst(c.x,c.y,'#e8a33d',28,250);showBanner('صيد مذهل!','٣٥ نقطة + ١٠ نجوم + درع','',1800);$('score').textContent=ar(score);sfx('bossDown');vibrate([18,40,18]);updateEffects(true);cometTimer=rand(25,32);}
+}
+function updateComet(dt) {
+  if(!comet)return; comet.t+=dt;comet.time-=dt;comet.flash=Math.max(0,comet.flash-dt);comet.y+=comet.speed*dt;
+  comet.x=clamp(comet.x+Math.sin(comet.t*2.5)*42*dt+clamp(player.x-comet.x,-60,60)*.12*dt,comet.r+10,W-comet.r-10);
+  if(player.invuln<=0&&Math.hypot(comet.x-player.x,comet.y-player.y)<comet.r*.78+player.r){handleHit(comet);if(state!=='playing')return;}
+  if(comet&&(comet.time<=0||comet.y>H*.76)){const c=comet;comet=null;burst(c.x,c.y,'#e8a33d',18,180);showBanner('المذنب هرب!','وابل نيازك في الطريق','pink',1500);showerTimer=.65;sfx('warning');}
 }
 
 function applyPower(p) {
@@ -2092,6 +2126,7 @@ function updatePlayer(dt) {
 function updateSpawns(dt) {
   if (grace > 0) { grace -= dt; return; }
   if (!boss) {
+    if (level >= 2 && !comet) { cometTimer -= dt; if (cometTimer <= 0) { spawnComet(); cometTimer = rand(25,32); } }
     rockTimer -= dt;
     if (rockTimer <= 0) {
       spawnRock();
@@ -2208,6 +2243,8 @@ function updateGame(dt) {
   updateStars(dt);
   if (state !== 'playing') return;
   updateBoss(dt);
+  if (state !== 'playing') return;
+  updateComet(dt);
   if (state !== 'playing') return;
   updateRocks(dt);
   if (state !== 'playing') return;
@@ -2455,6 +2492,7 @@ function render() {
     for (const p of powerups) drawPowerup(p);
     for (const s of stars) drawStarEntity(s);
     for (const r of rocks) drawRock(r);
+    drawComet();
     drawBoss();
     drawBullets();
     drawEnemyShots();
