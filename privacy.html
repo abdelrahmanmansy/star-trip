@@ -3,33 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d20">
+<meta name="theme-color" content="#080b0e">
 <title>سياسة الخصوصية | رحلة النجوم</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Changa:wght@400;600;700&display=swap');
-  :root{color-scheme:dark;--ink:#f8f5ff;--muted:#aeb8dc;--gold:#ffd76b;--pink:#ff6fbc}
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600&display=swap');
+  :root{
+    color-scheme:dark;
+    --bg:#080b0e;--panel:#10161b;--ink:#e8eef2;--muted:#8494a0;
+    --line:#28333d;--line2:#1a232b;--amber:#e8a33d;--mint:#5cc8a8;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(circle at 50% 0%,#1b2250,#040611 62%);color:var(--ink);font-family:Changa,system-ui,sans-serif;line-height:1.9}
-  main{max-width:720px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom))}
-  .top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-  .top img{width:54px;height:54px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-  h1{font-size:26px;margin:0}
-  .date{color:var(--muted);font-size:12px;margin:2px 0 22px}
-  h2{font-size:17px;color:var(--gold);margin:24px 0 6px}
-  p,li{font-size:14.5px;color:#dfe5ff;margin:0 0 8px}
-  ul{padding-inline-start:20px;margin:4px 0 10px}
-  .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px 16px;margin:18px 0}
-  a{color:var(--pink)}
-  .back{display:inline-block;margin-top:26px;background:linear-gradient(135deg,#ff63b4,#ff9d7b);color:#27142e;font-weight:700;text-decoration:none;border-radius:12px;padding:9px 20px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);line-height:1.9;
+    font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  main{max-width:720px;margin:0 auto;padding:24px 18px calc(44px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+  .top img{width:50px;height:50px;border:1px solid var(--line);display:block}
+  .top small{display:block;font-size:9px;color:var(--muted);letter-spacing:.18em;font-family:'Readex Pro',sans-serif;direction:ltr;text-align:right}
+  h1{font-family:'Readex Pro',sans-serif;font-size:22px;font-weight:600;margin:0;line-height:1.3}
+  .date{color:var(--muted);font-size:11.5px;margin:12px 0 20px;display:inline-flex;align-items:center;gap:6px}
+  .date::before{content:'';width:6px;height:6px;background:var(--amber);display:block}
+  h2{font-size:15px;color:var(--ink);margin:26px 0 6px;font-weight:600;display:flex;align-items:center;gap:8px}
+  h2::before{content:'';width:12px;height:2px;background:var(--amber);display:block;flex:none}
+  p,li{font-size:14px;color:#c3ced6;margin:0 0 8px}
+  b{color:var(--ink);font-weight:600}
+  ul{padding-inline-start:18px;margin:4px 0 10px}
+  li::marker{color:var(--amber)}
+  .card{background:var(--panel);border:1px solid var(--line);border-inline-start:2px solid var(--amber);border-radius:6px;padding:12px 14px;margin:18px 0;font-size:13.5px;color:#c3ced6}
+  a{color:var(--mint);text-decoration:none;border-bottom:1px solid rgba(92,200,168,.4)}
+  .back{
+    display:inline-flex;align-items:center;gap:7px;margin-top:28px;
+    background:var(--amber);color:#171006;text-decoration:none;border:0;border-radius:6px;
+    padding:11px 20px;font-weight:600;font-size:14px;font-family:'Readex Pro',sans-serif;
+  }
+  .back svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .foot{display:flex;align-items:center;gap:6px;margin-top:22px;font-size:10.5px;color:var(--muted)}
+  .foot i{width:4px;height:4px;background:var(--mint);border-radius:50%;display:block}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <img src="icon-192.png" alt="رحلة النجوم">
-    <h1>سياسة الخصوصية</h1>
+    <div>
+      <small>STAR TRIP · FLIGHT DECK</small>
+      <h1>سياسة الخصوصية</h1>
+    </div>
   </div>
-  <div class="date">آخر تحديث: ٩ ديسمبر ٢٠٢٦</div>
+  <div class="date">آخر تحديث: ١٠ ديسمبر ٢٠٢٦</div>
 
   <p>نحن نحترم خصوصيتك. توضح هذه السياسة كيف تتعامل لعبة <b>«رحلة النجوم»</b> مع بياناتك عند استخدامها على الموبايل أو المتصفح.</p>
 
@@ -67,7 +91,8 @@
   <h2>٨. التواصل</h2>
   <p>لأي سؤال عن الخصوصية، تواصل معنا عبر: <a href="mailto:abdelrahmanahmedmansy@gmail.com">abdelrahmanahmedmansy@gmail.com</a></p>
 
-  <a class="back" href="index.html">▶ رجوع للعبة</a>
+  <a class="back" href="index.html"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg> ارجع للعبة</a>
+  <div class="foot"><i></i> بدون إعلانات · بدون إنترنت · بدون جمع بيانات</div>
 </main>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE = 'star-trip-v1';
+const CACHE = 'star-trip-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,13 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
-  './privacy.html'
+  './icon-167.png',
+  './icon-152.png',
+  './privacy.html',
+  './splash-1290x2796.png',
+  './splash-1179x2556.png',
+  './splash-1170x2532.png',
+  './splash-1284x2778.png'
 ];
 
 self.addEventListener('install', event => {
