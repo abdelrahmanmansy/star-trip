@@ -112,6 +112,8 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
   color:var(--ink);min-width:52px;
 }
 .effect .ic{width:11px;height:11px;color:var(--amber2)}
+.effect.danger{background:rgba(42,12,11,.92);border-color:#5a2622;color:#ffb9b2}
+.effect.danger .ic{color:#e5645c}
 
 /* ---------- الشاشات ---------- */
 .screen{
@@ -164,6 +166,21 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
 .choice .btn.small{min-height:42px}
 .run-path{font-size:9.5px;color:var(--muted);margin:1px 0 0;display:none;line-height:1.6}
 .run-path.show{display:block}
+/* ---------- تعليمات أول رحلة ---------- */
+.intro-list{display:flex;flex-direction:column;gap:8px}
+.intro-item{
+  display:flex;align-items:flex-start;gap:10px;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;text-align:right;
+}
+.intro-item .ii{
+  width:34px;height:34px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--line2);border-radius:6px;background:var(--panel2);color:var(--amber);
+}
+.intro-item .ii .ic{width:17px;height:17px}
+.intro-item b{display:block;font-size:12.5px;font-weight:600;line-height:1.4}
+.intro-item small{display:block;color:var(--muted);font-size:10px;line-height:1.7;margin-top:2px}
+.intro-item.warn{border-color:#5a2622;background:#1b0f0e}
+.intro-item.warn .ii{color:#e5645c;border-color:#5a2622;background:#241110}
 .screen.hidden{display:none}
 .screen::-webkit-scrollbar{width:0}
 .panel{width:100%;max-width:420px;display:flex;flex-direction:column;gap:9px;margin:auto;padding:2px 0}
@@ -245,17 +262,19 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
 }
 .shop-row .ico .ic{width:14px;height:14px}
 .shop-row .txt{flex:1;min-width:0}
-.shop-row .nm{font-size:11.5px;line-height:1.3}
+.shop-row .nm{font-size:11.5px;line-height:1.3;display:flex;align-items:baseline;gap:5px}
+.shop-row .nm .lv{font-size:8px;color:var(--muted);font-weight:400;flex:none}
 .shop-row .ds{font-size:9.5px;color:var(--muted);line-height:1.35}
 .dots{display:flex;gap:3px;margin-top:4px}
 .dots i{width:12px;height:2px;background:#26313a}
 .dots i.on{background:var(--amber)}
 .up-btn{
   border:1px solid #4a3a20;border-radius:5px;background:#191509;color:var(--amber);
-  font-weight:600;font-size:10px;padding:6px 8px;cursor:pointer;flex:none;font-family:inherit;
-  min-width:56px;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  font-weight:600;font-size:10.5px;padding:8px 9px;cursor:pointer;flex:none;font-family:inherit;
+  min-width:64px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:3px;
 }
 .up-btn .ic{width:9px;height:9px}
+.up-btn.short{color:#9a7a52;border-color:#3a3020;background:#141109}
 .up-btn:disabled{border-color:var(--line2);background:transparent;color:#5c6a74;cursor:default}
 .up-btn:active:not(:disabled){transform:scale(.96)}
 .controls{
@@ -276,8 +295,8 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
 .foot{display:flex;align-items:center;justify-content:center;gap:8px;font-size:9.5px;color:var(--muted);flex-wrap:wrap;padding-top:2px}
 .chip{
   display:inline-flex;align-items:center;gap:5px;background:transparent;
-  border:1px solid var(--line);border-radius:4px;padding:5px 9px;font-size:9.5px;color:var(--muted);
-  min-height:32px;
+  border:1px solid var(--line);border-radius:4px;padding:6px 10px;font-size:9.5px;color:var(--muted);
+  min-height:40px;
 }
 button.chip{cursor:pointer;color:var(--ink)}
 button.chip .ic{width:11px;height:11px}
@@ -465,7 +484,7 @@ button.chip .ic{width:11px;height:11px}
         <div class="stat"><b id="homeLevel">١</b><span>أعلى مرحلة</span></div>
       </div>
       <div class="ships" id="ships"></div>
-      <button class="btn primary" id="playBtn"><svg class="ic"><use href="#i-play"/></svg> ابدأ الرحلة</button>
+      <button class="btn primary" id="playBtn"><svg class="ic"><use href="#i-play"/></svg> ابدأ اللعب</button>
       <div class="mission" id="missionCard">
         <div class="mission-top"><span class="mt"><svg class="ic"><use href="#i-target"/></svg> مهمة اليوم</span><b id="missionProgress">٠ / ٣٠</b></div>
         <div class="mission-title" id="missionTitle">اجمع ٣٠ نجمة</div>
@@ -526,6 +545,29 @@ button.chip .ic{width:11px;height:11px}
     </div>
   </section>
 
+  <section class="screen hidden" id="introScreen">
+    <div class="panel" style="max-width:370px">
+      <div class="logo"><svg class="ic"><use href="#i-rocket"/></svg> أول رحلة؟</div>
+      <p class="tagline">٣ حاجات بس وتبقى جاهز للانطلاق.</p>
+      <div class="intro-list">
+        <div class="intro-item">
+          <span class="ii"><svg class="ic"><use href="#i-drag"/></svg></span>
+          <div><b>اسحب بإصبعك</b><small>حرّك الصاروخ يمين وشمال. النار بتضرب لوحدها — ركّز على المناورة.</small></div>
+        </div>
+        <div class="intro-item">
+          <span class="ii"><svg class="ic"><use href="#i-star"/></svg></span>
+          <div><b>اجمع النجوم</b><small>النجوم بتزوّد النقاط والكومبو. النجمة الذهبية بتدّي نقاط أكتر.</small></div>
+        </div>
+        <div class="intro-item warn">
+          <span class="ii"><svg class="ic"><use href="#i-burst"/></svg></span>
+          <div><b>النجمة الحمراء ×٢</b><small>بتضاعف نقاطك ٨ ثواني، بس بتفتح موجة نيازك أسرع. خاطر لو مقتنع.</small></div>
+        </div>
+      </div>
+      <button class="btn primary" id="introStart"><svg class="ic"><use href="#i-play"/></svg> يلا ننطلق</button>
+      <p class="foot">تقدر تكتم الصوت في أي وقت من الرئيسية أو شاشة الإيقاف.</p>
+    </div>
+  </section>
+
   <div class="choice hidden" id="choiceScreen" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-hidden="true">
     <div class="choice-wrap">
       <div class="choice-kicker"><svg class="ic"><use href="#i-galaxy"/></svg> مفترق النجوم</div>
@@ -562,20 +604,47 @@ const DEFAULTS = {
   best: 0, stars: 0, maxLevel: 1, games: 0, maxCombo: 1,
   powerups: 0, destroyed: 0, bossKills: 0,
   upgrades: { gun: 0, hull: 0, shield: 0 },
-  skin: 'rose', muted: false, achievements: [], daily: null
+  skin: 'rose', muted: false, seenIntro: false, achievements: [], daily: null
 };
 let store = loadStore();
 
 function loadStore() {
+  let raw = {};
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-    const s = Object.assign({}, DEFAULTS, raw);
-    s.upgrades = Object.assign({ gun: 0, hull: 0, shield: 0 }, raw.upgrades || {});
-    s.achievements = Array.isArray(raw.achievements) ? raw.achievements.slice() : [];
-    return s;
+    const parsed = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) raw = parsed;
   } catch (e) {
-    return JSON.parse(JSON.stringify(DEFAULTS));
+    raw = {};
   }
+  const num = (v, def, min, max) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.floor(n))) : def;
+  };
+  const s = {};
+  s.best = num(raw.best, DEFAULTS.best, 0, 999999999);
+  s.stars = num(raw.stars, DEFAULTS.stars, 0, 999999999);
+  s.maxLevel = num(raw.maxLevel, 1, 1, 9999);
+  s.games = num(raw.games, 0, 0, 9999999);
+  s.maxCombo = num(raw.maxCombo, 1, 1, 9999);
+  s.powerups = num(raw.powerups, 0, 0, 9999999);
+  s.destroyed = num(raw.destroyed, 0, 0, 9999999);
+  s.bossKills = num(raw.bossKills, 0, 0, 999999);
+  const up = raw.upgrades && typeof raw.upgrades === 'object' ? raw.upgrades : {};
+  s.upgrades = {
+    gun: num(up.gun, 0, 0, 5),
+    hull: num(up.hull, 0, 0, 3),
+    shield: num(up.shield, 0, 0, 3)
+  };
+  s.skin = ['rose', 'blue', 'gold', 'neon'].includes(raw.skin) ? raw.skin : DEFAULTS.skin;
+  s.muted = raw.muted === true;
+  s.seenIntro = raw.seenIntro === true;
+  s.achievements = Array.isArray(raw.achievements)
+    ? Array.from(new Set(raw.achievements.filter(x => typeof x === 'string')))
+    : [];
+  s.daily = (raw.daily && typeof raw.daily === 'object' && typeof raw.daily.date === 'string' && typeof raw.daily.id === 'string')
+    ? { date: raw.daily.date, id: raw.daily.id, progress: num(raw.daily.progress, 0, 0, 999999), done: raw.daily.done === true }
+    : null;
+  return s;
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
@@ -598,8 +667,9 @@ const ACHIEVEMENTS = [
   { id: 'level5',  icon: 'galaxy', name: 'رحّالة الفضاء', desc: 'اصعد إلى المرحلة ٥',        check: s => s.maxLevel >= 5 },
   { id: 'destroy50',icon:'burst', name: 'مدمّر النيازك', desc: 'دمّر ٥٠ نيزكًا بنيرانك',    check: s => s.destroyed >= 50 },
   { id: 'boss1',   icon: 'alien', name: 'قاهر الزعماء',  desc: 'اهزم زعيمًا واحدًا',         check: s => s.bossKills >= 1 },
-  { id: 'gunmax',  icon: 'bolt', name: 'مدفع عملاق',    desc: 'طوّر المدفع للمستوى الأخير', check: s => s.gun >= 3 }
+  { id: 'gunmax',  icon: 'bolt', name: 'مدفع عملاق',    desc: 'طوّر المدفع للمستوى الأخير', check: s => s.gun >= 5 }
 ];
+store.achievements = store.achievements.filter(id => ACHIEVEMENTS.some(a => a.id === id));
 
 const MISSIONS = [
   { id: 'collect', stat: 'stars',  agg: 'sum', target: 30, reward: 25, text: n => `اجمع ${n} نجمة في رحلاتك` },
@@ -630,9 +700,9 @@ const POWER_TYPES = [
 const powerById = id => POWER_TYPES.find(p => p.id === id);
 
 const UPGRADES = [
-  { id: 'gun', icon: 'bolt', name: 'مدفع الصاروخ', desc: ['مدفع أساسي', 'مدفع أسرع مع فوهات جانبية', 'مدفع مزدوج', 'ثلاث فوهات إطلاق', 'خمسة فوهات إطلاق', 'نواة طاقة وضرر مضاعف'], costs: [60, 180, 420, 950, 2000], max: 5 },
-  { id: 'hull', icon: 'layers', name: 'تدريع الهيكل', desc: ['هيكل أساسي', '٤ قلوب وصفائح جانبية', '٥ قلوب وتدريع إضافي', '٦ قلوب وهيكل ثقيل'], costs: [220, 360, 1200], max: 3 },
-  { id: 'shield', icon: 'shield', name: 'درع البداية', desc: ['بدون درع دائم', 'شحنة درع واحدة', 'شحنتا درع', '٣ شحنات درع'], costs: [180, 750, 1800], max: 3 }
+  { id: 'gun', icon: 'bolt', name: 'مدفع الصاروخ', desc: ['طلقة كل ٠.٣٠ ثانية', 'طلقة كل ٠.٢٧ث + فوهتان جانبيتان', 'طلقة كل ٠.٢٤ث + مدفع مزدوج', 'طلقة كل ٠.٢١ث + ٣ فوهات', 'طلقة كل ٠.١٨ث + ٥ فوهات', 'طلقة كل ٠.١٥ث + ضرر مضاعف'], costs: [60, 180, 420, 950, 2000], max: 5 },
+  { id: 'hull', icon: 'layers', name: 'تدريع الهيكل', desc: ['٣ قلوب', '٤ قلوب + صفائح جانبية', '٥ قلوب + تدريع إضافي', '٦ قلوب + هيكل ثقيل'], costs: [220, 360, 1200], max: 3 },
+  { id: 'shield', icon: 'shield', name: 'درع البداية', desc: ['بدون درع في البداية', 'شحنة درع واحدة', 'شحنتا درع', '٣ شحنات درع'], costs: [180, 750, 1800], max: 3 }
 ];
 
 /* ---------- المهام اليومية ---------- */
@@ -748,6 +818,7 @@ function sfx(name, param) {
     case 'hit': tone(180, 0.28, 'sawtooth', 0.07, 0, 60); break;
     case 'level': tone(523, 0.1, 'triangle', 0.05); tone(659, 0.1, 'triangle', 0.05, 0.09); tone(784, 0.1, 'triangle', 0.05, 0.18); tone(1046, 0.18, 'sine', 0.05, 0.27); break;
     case 'warning': tone(440, 0.1, 'square', 0.04); tone(330, 0.16, 'square', 0.04, 0.12); break;
+    case 'unstable': tone(150, 0.16, 'sawtooth', 0.05, 0, 95); tone(300, 0.12, 'square', 0.04, 0.1); tone(760, 0.22, 'sine', 0.05, 0.2, 1220); break;
     case 'start': tone(392, 0.1, 'triangle', 0.05); tone(523, 0.1, 'triangle', 0.05, 0.09); tone(784, 0.16, 'sine', 0.05, 0.18); break;
     case 'gameover': tone(392, 0.16, 'triangle', 0.06); tone(330, 0.16, 'triangle', 0.06, 0.16); tone(262, 0.2, 'triangle', 0.06, 0.32); tone(196, 0.4, 'sine', 0.06, 0.52); break;
     case 'mission': tone(659, 0.1, 'sine', 0.05); tone(784, 0.1, 'sine', 0.05, 0.1); tone(988, 0.1, 'sine', 0.05, 0.2); tone(1318, 0.2, 'sine', 0.04, 0.3); break;
@@ -855,15 +926,15 @@ let last = performance.now();
 let gameTime = 0, score = 0, starsCollected = 0, level = 1;
 let hearts = 3, shield = 0;
 let combo = 0, comboTimer = 0, maxComboRun = 1;
-let magnetUntil = 0, doubleUntil = 0, slowUntil = 0, overdriveUntil = 0;
+let magnetUntil = 0, doubleUntil = 0, slowUntil = 0, overdriveUntil = 0, unstableUntil = 0;
 let novaCharges = 2, novaCool = 0;
-let rockTimer = 0, starTimer = 0, powerTimer = 0, grace = 0, showerTimer = 0;
+let rockTimer = 0, starTimer = 0, powerTimer = 0, grace = 0, showerTimer = 0, lastUnstableAt = -99;
 let runCommitted = true;
 let shake = 0;
 let challengeTimer = 0;
 let effectsKey = '';
 const player = { x: 0, y: 0, target: 0, tilt: 0, invuln: 0, r: 13 };
-let stars = [], rocks = [], powerups = [], particles = [], floaters = [], pendingRocks = [];
+let stars = [], rocks = [], powerups = [], particles = [], rings = [], floaters = [], pendingRocks = [];
 let bullets = [], enemyShots = [], boss = null, comet = null, cometTimer = 0, fireTimer = 0.25;
 let bossHpShown = -1;
 
@@ -1187,9 +1258,22 @@ function shipSVG(s) {
 }
 
 function drawStarEntity(s) {
-  drawGlow(s.gold ? '#e8a33d' : '#d9a75c', s.x, s.y, s.r * 2.5, s.gold ? 0.28 : 0.15);
+  const danger = !!s.unstable;
+  drawGlow(danger ? '#e5645c' : (s.gold ? '#e8a33d' : '#d9a75c'), s.x, s.y, s.r * (danger ? 3.4 : 2.5), danger ? 0.4 : (s.gold ? 0.28 : 0.15));
   ctx.save();
   ctx.translate(s.x, s.y);
+  if (danger) {
+    const age = s.age || 0;
+    const pulse = 0.5 + 0.5 * Math.sin(age * 6);
+    ctx.strokeStyle = 'rgba(229,100,92,' + (0.42 + pulse * 0.4) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 5]);
+    ctx.lineDashOffset = -age * 16;
+    ctx.beginPath();
+    ctx.arc(0, 0, s.r * 1.9 + pulse * 3, 0, 7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.rotate(s.rot || 0);
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -1198,14 +1282,20 @@ function drawStarEntity(s) {
     ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
   }
   ctx.closePath();
-  ctx.fillStyle = s.gold ? '#f2c266' : '#e0b264';
+  ctx.fillStyle = danger ? '#e5645c' : (s.gold ? '#f2c266' : '#e0b264');
   ctx.fill();
-  ctx.strokeStyle = '#5a431e';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = danger ? '#ffb3a9' : '#5a431e';
+  ctx.lineWidth = danger ? 1.4 : 1;
   ctx.stroke();
   ctx.fillStyle = '#fff6df';
   ctx.beginPath(); ctx.arc(0, 0, s.r * 0.15, 0, 7); ctx.fill();
-  if (s.gold) {
+  if (danger) {
+    ctx.strokeStyle = 'rgba(255,214,207,.6)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, s.r * 1.35, 0, 7);
+    ctx.stroke();
+  } else if (s.gold) {
     ctx.strokeStyle = 'rgba(255,246,223,.45)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1213,13 +1303,39 @@ function drawStarEntity(s) {
     ctx.stroke();
   }
   ctx.restore();
+
+  if (danger) {
+    const y = s.y - s.r * 1.9 - 8;
+    const w = 30, h = 15, rr = 7.5;
+    ctx.save();
+    ctx.translate(s.x, y);
+    ctx.beginPath();
+    ctx.moveTo(-w / 2 + rr, -h / 2);
+    ctx.lineTo(w / 2 - rr, -h / 2);
+    ctx.arc(w / 2 - rr, 0, rr, -Math.PI / 2, Math.PI / 2);
+    ctx.lineTo(-w / 2 + rr, h / 2);
+    ctx.arc(-w / 2 + rr, 0, rr, Math.PI / 2, Math.PI * 1.5);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(74,18,15,.94)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(229,100,92,.9)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#ffb9b2';
+    ctx.font = "700 9px 'Readex Pro', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('×٢', 0, 0.5);
+    ctx.restore();
+  }
 }
 
 const ROCK_COLORS = {
-  normal: ['#59646e', '#242c33', '#7f8c96'],
-  fast:   ['#8a5a49', '#33211b', '#b98769'],
-  big:    ['#4b5762', '#1e262c', '#6d7a85'],
-  wobble: ['#4c736c', '#1f332f', '#78a79c']
+  normal:  ['#59646e', '#242c33', '#7f8c96'],
+  fast:    ['#8a5a49', '#33211b', '#b98769'],
+  big:     ['#4b5762', '#1e262c', '#6d7a85'],
+  drifter: ['#5b5684', '#262238', '#8c84bd'],
+  wobble:  ['#4c736c', '#1f332f', '#78a79c']
 };
 
 function drawRock(r) {
@@ -1480,6 +1596,19 @@ function drawParticles() {
   ctx.globalAlpha = 1;
 }
 
+function drawRings() {
+  for (const r of rings) {
+    const a = Math.max(0, r.life / r.max);
+    ctx.globalAlpha = a * 0.75;
+    ctx.strokeStyle = r.color;
+    ctx.lineWidth = 0.8 + a * 1.8;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.rad, 0, 7);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawFloaters() {
   for (const f of floaters) {
     const a = Math.min(1, f.life / f.max);
@@ -1542,6 +1671,8 @@ function startGame() {
   doubleUntil = 0;
   slowUntil = 0;
   overdriveUntil = 0;
+  unstableUntil = 0;
+  lastUnstableAt = -4;
   novaCharges = 2;
   novaCool = 0;
   rockTimer = 1.35;
@@ -1556,10 +1687,10 @@ function startGame() {
   effectsKey = '';
   fireTimer = 0.3;
   boss = null;
-  comet = null; cometTimer = 8; challengeTimer = 15;
+  comet = null; cometTimer = 8; challengeTimer = 17;
   bullets = []; enemyShots = [];
   bossHpShown = -1;
-  stars = []; rocks = []; powerups = []; particles = []; floaters = []; pendingRocks = [];
+  stars = []; rocks = []; powerups = []; particles = []; rings = []; floaters = []; pendingRocks = [];
   $('bossBar').classList.remove('show');
   $('combo').classList.remove('low');
   $('effects').classList.remove('low');
@@ -1592,6 +1723,28 @@ function startGame() {
     $('hint').classList.add('show');
     setTimeout(() => $('hint').classList.remove('show'), 2800);
   }
+}
+
+function showIntro() {
+  hideAllScreens();
+  $('introScreen').classList.remove('hidden');
+  $('hud').classList.add('hidden');
+  $('effects').innerHTML = '';
+  $('combo').classList.remove('show');
+}
+
+function startFromIntro() {
+  store.seenIntro = true;
+  save();
+  sfx('click');
+  $('introScreen').classList.add('hidden');
+  startGame();
+}
+
+function requestStart() {
+  if (!$('introScreen').classList.contains('hidden')) { startFromIntro(); return; }
+  if (!store.seenIntro) { showIntro(); return; }
+  startGame();
 }
 
 function commitRunStats() {
@@ -1671,7 +1824,8 @@ function goHome() {
   stopMusic();
   boss = null;
   bullets = []; enemyShots = [];
-  stars = []; rocks = []; powerups = []; particles = []; floaters = []; pendingRocks = [];
+  stars = []; rocks = []; powerups = []; particles = []; rings = []; floaters = []; pendingRocks = [];
+  unstableUntil = 0; lastUnstableAt = -99;
   hideAllScreens();
   $('homeScreen').classList.remove('hidden');
   $('hud').classList.add('hidden');
@@ -1689,7 +1843,7 @@ function goHome() {
 function dangerRank() { return Math.max(level - 1, Math.floor(gameTime / 16)); }
 function rockInterval() {
   const rush = gameTime < rushUntil ? 0.72 : 1;
-  return Math.max(0.32, 0.84 - dangerRank() * 0.065) * rand(0.84, 1.16) * rush;
+  return Math.max(0.42, 0.92 - dangerRank() * 0.055) * rand(0.84, 1.16) * rush;
 }
 function starInterval() {
   return Math.max(0.36, 0.6 - (level - 1) * 0.012) * rand(0.85, 1.15);
@@ -1699,14 +1853,16 @@ function spawnRock(xOverride, forcedType) {
   let type = forcedType;
   if (!type) {
     const roll = Math.random(), rank = dangerRank();
-    if (roll < 0.14 + Math.min(0.16, rank * 0.025)) type = 'fast';
-    else if (roll < 0.34) type = 'big';
-    else if (rank >= 1 && roll < 0.57) type = 'wobble';
+    if (roll < 0.12 + Math.min(0.10, rank * 0.018)) type = 'fast';
+    else if (roll < 0.28) type = 'big';
+    else if (rank >= 2 && roll < 0.46) type = 'drifter';
+    else if (rank >= 1 && roll < 0.66) type = 'wobble';
     else type = 'normal';
   }
-  let r, speed;
+  let r, speed, vx = 0;
   if (type === 'fast') { r = rand(9, 12); speed = rand(270, 320); }
   else if (type === 'big') { r = rand(26, 34); speed = rand(120, 150); }
+  else if (type === 'drifter') { r = rand(13, 17); speed = rand(155, 185); vx = (Math.random() < 0.5 ? -1 : 1) * rand(45, 70); }
   else if (type === 'wobble') { r = rand(16, 21); speed = rand(125, 155); }
   else { r = rand(14, 22); speed = rand(170, 210); }
   speed = Math.min(560, speed + dangerRank() * 16);
@@ -1719,21 +1875,30 @@ function spawnRock(xOverride, forcedType) {
 
   rocks.push({
     x, baseX: type === 'wobble' ? clamp(x, 58, W - 58) : x,
-    y: -r - 24, r, speed, type, shape,
+    y: -r - 24, r, speed, vx, type, shape,
     hp: type === 'big' ? 4 : (type === 'wobble' ? 2 : 1),
     rot: rand(0, 6.28), spin: rand(-1.5, 1.5),
     phase: rand(0, 6.28)
   });
 }
 
-function spawnStar() {
-  const gold = Math.random() < 0.09;
-  const r = gold ? 15 : rand(10, 13);
+function spawnStar(force) {
+  const canUnstable = !boss && gameTime > 10 && gameTime - lastUnstableAt > 14 &&
+    gameTime >= unstableUntil && !stars.some(s => s.unstable);
+  const unstable = force === 'unstable' || (canUnstable && Math.random() < 0.12);
+  const gold = !unstable && Math.random() < 0.09;
+  const r = unstable ? 16 : (gold ? 15 : rand(10, 13));
   stars.push({
     x: rand(r + 18, W - r - 18), y: -r - 12,
-    r, gold, speed: rand(105, 145) + level * 5,
+    r, gold, unstable, age: 0,
+    speed: (unstable ? rand(78, 98) : rand(105, 145)) + level * (unstable ? 3 : 5),
     rot: rand(0, 6.28), spin: rand(-2, 2)
   });
+  if (unstable) {
+    lastUnstableAt = gameTime;
+    showBanner('نجمة غير مستقرة', '×٢ نقاط ٨ ثواني — بس هتفتح موجة نيازك', 'pink', 1900);
+    sfx('warning');
+  }
 }
 
 function spawnPower(x, y, forcedType) {
@@ -2035,13 +2200,14 @@ function updateBullets(dt) {
 function destroyRock(r) {
   const idx = rocks.indexOf(r);
   if (idx >= 0) rocks.splice(idx, 1);
-  const pts = { normal: 2, fast: 3, big: 6, wobble: 4 }[r.type] || 2;
-  const gain = pts * (gameTime < doubleUntil ? 2 : 1);
+  const pts = { normal: 2, fast: 3, big: 6, drifter: 3, wobble: 4 }[r.type] || 2;
+  const gain = pts * (gameTime < doubleUntil ? 2 : 1) * (gameTime < unstableUntil ? 2 : 1);
   score += gain;
   store.destroyed++;
   dailyEvent('destroy', 1, 'sum');
   dailyEvent('score', score, 'max');
   burst(r.x, r.y, (ROCK_COLORS[r.type] || ROCK_COLORS.normal)[0], 14, 190);
+  ringBurst(r.x, r.y, (ROCK_COLORS[r.type] || ROCK_COLORS.normal)[2], r.type === 'big' ? 70 : 42, 0.45);
   addFloater(r.x, r.y, '+' + ar(gain), '#e0c9a6', 13);
   sfx('boom');
   if (r.type === 'big' && Math.random() < 0.35) {
@@ -2070,6 +2236,39 @@ function burst(x, y, color, n, spd) {
   if (particles.length > 280) particles.splice(0, particles.length - 280);
 }
 
+function ringBurst(x, y, color, maxR, dur) {
+  const life = dur || 0.5;
+  const radius = maxR || 80;
+  rings.push({ x, y, color, rad: 6, grow: (radius - 6) / life, life, max: life });
+  if (rings.length > 24) rings.splice(0, rings.length - 24);
+}
+
+function queueUnstableWave() {
+  const slots = 5;
+  const gap = clamp(Math.round((player.x / W) * (slots - 1)), 1, slots - 2);
+  for (let i = 0; i < slots; i++) {
+    if (i === gap || i === gap + 1) continue;
+    pendingRocks.push({
+      x: (i + 0.5) / slots * W,
+      delay: 0.25 + Math.random() * 0.5,
+      type: (i === 0 || i === slots - 1) ? 'fast' : 'normal'
+    });
+  }
+}
+
+function activateUnstable(s) {
+  unstableUntil = gameTime + 8;
+  rushUntil = Math.max(rushUntil, gameTime + 8);
+  const wave = !boss;
+  if (wave) queueUnstableWave();
+  showBanner('×٢ نقاط!', wave ? '٨ ثواني مكافأة — وموجة نيازك أسرع' : '٨ ثواني نقاط مضاعفة', 'pink', 2100);
+  ringBurst(s.x, s.y, '#e5645c', 150, 0.7);
+  burst(s.x, s.y, '#ffb3a9', 22, 260);
+  sfx('unstable');
+  vibrate([20, 30, 50]);
+  updateEffects(true);
+}
+
 function collectStar(s) {
   combo++;
   comboTimer = 3;
@@ -2081,16 +2280,19 @@ function collectStar(s) {
     checkAchievements();
     save();
   }
-  const points = (s.gold ? 5 : 1) * mult * (gameTime < doubleUntil ? 2 : 1);
+  const unstable = !!s.unstable;
+  const points = (unstable ? 5 : (s.gold ? 5 : 1)) * mult * (gameTime < doubleUntil ? 2 : 1) * (gameTime < unstableUntil ? 2 : 1);
   score += points;
   starsCollected++;
-  awardStars(1);
+  awardStars(unstable ? 2 : 1);
   dailyEvent('stars', 1, 'sum');
   dailyEvent('score', score, 'max');
 
-  burst(s.x, s.y, s.gold ? '#e8a33d' : '#e0b264', s.gold ? 18 : 10, s.gold ? 240 : 150);
-  addFloater(s.x, s.y, '+' + ar(points), s.gold ? '#e8a33d' : '#e0b264', s.gold ? 20 : 16);
-  sfx(s.gold ? 'gold' : 'pickup', mult);
+  burst(s.x, s.y, unstable ? '#e5645c' : (s.gold ? '#e8a33d' : '#e0b264'), unstable ? 22 : (s.gold ? 18 : 10), unstable ? 260 : (s.gold ? 240 : 150));
+  ringBurst(s.x, s.y, unstable ? '#e5645c' : (s.gold ? '#e8a33d' : '#e0b264'), unstable ? 130 : (s.gold ? 75 : 42), unstable ? 0.65 : 0.45);
+  addFloater(s.x, s.y, '+' + ar(points), unstable ? '#ffb3a9' : (s.gold ? '#e8a33d' : '#e0b264'), unstable ? 21 : (s.gold ? 20 : 16));
+  if (unstable) activateUnstable(s);
+  else sfx(s.gold ? 'gold' : 'pickup', mult);
   if (s.gold) vibrate(10);
   $('score').textContent = ar(score);
   updateComboUI();
@@ -2277,7 +2479,7 @@ function applyMystery() {
     showBanner('قوة المجهول', 'أوفردرايف ١٨ ثانية وشحنتا نوفا', '', 1700);
     sfx('power');
   } else if (roll < 0.8) {
-    hearts = Math.min(4, hearts + 1);
+    hearts = Math.min(3 + Math.min(3, Number(store.upgrades.hull) || 0), hearts + 1);
     shield = 1;
     renderHearts(true);
     showBanner('حماية المجهول', 'قلب ودرع واقٍ', '', 1700);
@@ -2368,11 +2570,11 @@ function updatePlayer(dt) {
   if (keys.left) player.target -= 640 * dt;
   if (keys.right) player.target += 640 * dt;
   player.target = clamp(player.target, 24, W - 24);
-  player.x += (player.target - player.x) * Math.min(1, dt * 15);
+  player.x += (player.target - player.x) * Math.min(1, dt * 18);
   player.x = clamp(player.x, 24, W - 24);
   const dx = player.target - player.x;
-  const want = clamp(dx * 0.012, -0.32, 0.32);
-  player.tilt += (want - player.tilt) * Math.min(1, dt * 10);
+  const want = clamp(dx * 0.014, -0.38, 0.38);
+  player.tilt += (want - player.tilt) * Math.min(1, dt * 12);
   if (player.invuln > 0) player.invuln -= dt;
 
   if (Math.random() < 0.75) {
@@ -2405,12 +2607,12 @@ function updateSpawns(dt) {
     if (rockTimer <= 0) {
       spawnRock();
       rockTimer = rockInterval();
-      if (level >= 6 && Math.random() < 0.18) spawnRock();
+      if (level >= 6 && Math.random() < 0.10) spawnRock();
     }
     for (let i = pendingRocks.length - 1; i >= 0; i--) {
       pendingRocks[i].delay -= dt;
       if (pendingRocks[i].delay <= 0) {
-        spawnRock(pendingRocks[i].x, 'normal');
+        spawnRock(pendingRocks[i].x, pendingRocks[i].type || 'normal');
         pendingRocks.splice(i, 1);
       }
     }
@@ -2431,6 +2633,7 @@ function updateStars(dt) {
   const magnet = gameTime < magnetUntil;
   for (let i = stars.length - 1; i >= 0; i--) {
     const s = stars[i];
+    s.age = (s.age || 0) + dt;
     s.y += s.speed * dt;
     s.rot += s.spin * dt;
     if (magnet) {
@@ -2457,6 +2660,12 @@ function updateRocks(dt) {
     r.y += r.speed * slowF * dt;
     r.rot += r.spin * dt;
     if (r.type === 'wobble') r.x = r.baseX + Math.sin(gameTime * 1.6 + r.phase) * 36;
+    else if (r.type === 'drifter') {
+      r.x += r.vx * slowF * dt;
+      const edge = r.r + 10;
+      if (r.x < edge) { r.x = edge; r.vx = Math.abs(r.vx); }
+      else if (r.x > W - edge) { r.x = W - edge; r.vx = -Math.abs(r.vx); }
+    }
     if (r.type === 'fast' && Math.random() < 0.35) {
       particles.push({
         x: r.x + rand(-2, 2), y: r.y - r.r * 0.5,
@@ -2503,6 +2712,12 @@ function updateParticles(dt) {
     f.life -= dt * 1.1;
     if (f.life <= 0) floaters.splice(i, 1);
   }
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    r.rad += r.grow * dt;
+    r.life -= dt;
+    if (r.life <= 0) rings.splice(i, 1);
+  }
 }
 
 function updateGame(dt) {
@@ -2513,7 +2728,7 @@ function updateGame(dt) {
   }
   if (!boss && !comet) {
     challengeTimer -= dt;
-    if (challengeTimer <= 0) { queueShower(); challengeTimer = rand(18, 23); }
+    if (challengeTimer <= 0) { queueShower(); challengeTimer = rand(22, 28); }
   }
   if (showerTimer > 0 && !boss) {
     showerTimer -= dt;
@@ -2554,6 +2769,7 @@ function hideAllScreens() {
   $('homeScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden');
   $('overScreen').classList.add('hidden');
+  $('introScreen').classList.add('hidden');
   $('choiceScreen').classList.add('hidden');
   $('choiceScreen').setAttribute('aria-hidden', 'true');
 }
@@ -2561,13 +2777,14 @@ function hideAllScreens() {
 function refreshHUD() {
   $('score').textContent = ar(score);
   $('phase').textContent = phaseFor(level) + ' • المرحلة ' + ar(level);
-  $('levelFill').style.width = ((starsCollected % 10) / 10 * 100) + '%';
+  $('levelFill').style.width = ((starsCollected % 8) / 8 * 100) + '%';
 }
 
 function renderHearts(pop) {
   const el = $('hearts');
+  const max = 3 + Math.min(3, Number(store.upgrades.hull) || 0);
   let html = '';
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < max; i++) {
     const filled = i < hearts;
     html += `<span class="heart ${filled ? '' : 'lost'} ${filled && pop ? 'pop' : ''}">${ico('heart')}</span>`;
   }
@@ -2593,6 +2810,7 @@ function updateEffects(force) {
   }
   const chips = [];
   if (shield > 0) chips.push({ k: 's' + shield, h: `<div class="effect">${ico('shield')} درع ×${ar(shield)}</div>` });
+  if (gameTime < unstableUntil) chips.push({ k: 'u' + Math.ceil(unstableUntil - gameTime), h: `<div class="effect danger">${ico('bolt')} ×٢ خطر ${ar(Math.ceil(unstableUntil - gameTime))}</div>` });
   if (gameTime < magnetUntil) chips.push({ k: 'm' + Math.ceil(magnetUntil - gameTime), h: `<div class="effect">${ico('magnet')} ${ar(Math.ceil(magnetUntil - gameTime))}</div>` });
   if (gameTime < doubleUntil) chips.push({ k: 'd' + Math.ceil(doubleUntil - gameTime), h: `<div class="effect">${ico('double')} ×٢ ${ar(Math.ceil(doubleUntil - gameTime))}</div>` });
   if (gameTime < slowUntil) chips.push({ k: 'w' + Math.ceil(slowUntil - gameTime), h: `<div class="effect">${ico('clock')} ${ar(Math.ceil(slowUntil - gameTime))}</div>` });
@@ -2696,27 +2914,37 @@ function renderShop() {
     const lvl = store.upgrades[u.id] || 0;
     const maxed = lvl >= u.max;
     const cost = maxed ? 0 : u.costs[Math.min(lvl, u.costs.length - 1)];
+    const nextDesc = u.desc[Math.min(lvl + 1, u.desc.length - 1)];
+    const currentDesc = u.desc[Math.min(lvl, u.desc.length - 1)];
     const row = document.createElement('div');
     row.className = 'shop-row';
     const dots = Array.from({ length: u.max }, (_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('');
+    const short = !maxed && store.stars < cost;
     row.innerHTML = `<span class="ico">${ico(u.icon)}</span>
-      <div class="txt"><div class="nm">${u.name}</div><div class="ds">${Array.isArray(u.desc) ? u.desc[Math.min(lvl, u.desc.length - 1)] : u.desc}</div><div class="dots">${dots}</div></div>
-      <button class="up-btn" type="button" ${maxed ? 'disabled' : ''}>${maxed ? 'مكتمل' : ar(cost) + ' ' + ico('star')}</button>`;
+      <div class="txt">
+        <div class="nm">${u.name}<span class="lv">${ar(lvl)} / ${ar(u.max)}</span></div>
+        <div class="ds">${maxed ? 'أقصى مستوى — ' + currentDesc : 'التالي: ' + nextDesc}</div>
+        <div class="dots">${dots}</div>
+      </div>
+      <button class="up-btn${short ? ' short' : ''}" type="button" ${maxed ? 'disabled' : ''}>${maxed ? 'مكتمل' : ar(cost) + ' ' + ico('star')}</button>`;
     if (!maxed) {
-      row.querySelector('button').addEventListener('click', () => buyUpgrade(u, cost));
+      row.querySelector('button').addEventListener('click', () => buyUpgrade(u));
     }
     wrap.appendChild(row);
   }
 }
 
-function buyUpgrade(u, cost) {
+function buyUpgrade(u) {
+  const lvl = store.upgrades[u.id] || 0;
+  if (lvl >= u.max) return;
+  const cost = u.costs[Math.min(lvl, u.costs.length - 1)];
   if (store.stars < cost) {
     toast(`محتاج ${ar(cost - store.stars)} نجمة كمان`);
     sfx('click');
     return;
   }
   store.stars -= cost;
-  store.upgrades[u.id] = (store.upgrades[u.id] || 0) + 1;
+  store.upgrades[u.id] = lvl + 1;
   checkAchievements();
   save();
   renderShop();
@@ -2781,6 +3009,7 @@ function render() {
     drawBoss();
     drawBullets();
     drawEnemyShots();
+    drawRings();
     drawParticles();
 
     if (state !== 'over') {
@@ -2810,6 +3039,13 @@ function render() {
     if (state === 'playing' && gameTime < slowUntil) {
       ctx.fillStyle = 'rgba(127,178,214,.05)';
       ctx.fillRect(0, 0, W, H);
+    }
+    if (state === 'playing' && gameTime < unstableUntil) {
+      ctx.fillStyle = 'rgba(229,100,92,.05)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(229,100,92,.22)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(3, 3, W - 6, H - 6);
     }
     drawFloaters();
   }
@@ -2865,7 +3101,8 @@ window.addEventListener('keydown', e => {
   if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.right = true; e.preventDefault(); }
   if (k === ' ') {
     e.preventDefault();
-    if (state === 'home' || state === 'over') startGame();
+    if (state === 'home') requestStart();
+    else if (state === 'over') startGame();
     else if (state === 'paused') resumeGame();
   }
   if (k === 'Escape' || k === 'p' || k === 'P') {
@@ -2883,7 +3120,8 @@ window.addEventListener('keyup', e => {
 });
 
 /* ---------- الأزرار ---------- */
-$('playBtn').addEventListener('click', () => { sfx('click'); startGame(); });
+$('playBtn').addEventListener('click', () => { sfx('click'); requestStart(); });
+$('introStart').addEventListener('click', startFromIntro);
 $('replayBtn').addEventListener('click', () => { sfx('click'); startGame(); });
 $('pauseBtn').addEventListener('click', () => { pauseGame(); });
 $('resumeBtn').addEventListener('click', () => { sfx('click'); resumeGame(); });
@@ -3067,8 +3305,15 @@ if (location.hash === '#debug') {
       rocks: rocks.length, stars: stars.length, powerups: powerups.length,
       bullets: bullets.length, enemyShots: enemyShots.length,
       novaCharges, novaCool, overdrive: gameTime < overdriveUntil,
+      unstable: {
+        active: gameTime < unstableUntil,
+        remaining: Math.max(0, unstableUntil - gameTime),
+        last: lastUnstableAt,
+        onScreen: stars.filter(s => s.unstable).length
+      },
       boss: boss ? { hp: boss.hp, maxHp: boss.maxHp, x: Math.round(boss.x), y: Math.round(boss.y), tier: boss.tier, entering: boss.entering } : null,
       comet: comet ? { hp: comet.hp, maxHp: comet.maxHp, x: Math.round(comet.x), y: Math.round(comet.y) } : null,
+      pending: pendingRocks.length,
       rockList: rocks.map(r => ({ x: Math.round(r.x), y: Math.round(r.y), r: Math.round(r.r), type: r.type, hp: r.hp })),
       player: { x: Math.round(player.x), y: Math.round(player.y) },
       store
@@ -3081,8 +3326,52 @@ if (location.hash === '#debug') {
       render();
       return window.__rg.snap();
     },
-    forceRock: (x) => spawnRock(x),
-    forceStar: (x) => { spawnStar(); if (x != null) stars[stars.length - 1].x = x; },
+    clearField: () => { rocks = []; stars = []; powerups = []; enemyShots = []; pendingRocks = []; },
+    clearPowerups: () => { powerups = []; },
+    forceRock: (x, type) => spawnRock(x, type),
+    forceStar: (x) => {
+      spawnStar();
+      const s = stars[stars.length - 1];
+      s.gold = false; s.unstable = false;
+      if (x != null) s.x = x;
+      return true;
+    },
+    collectLatest: () => {
+      const s = stars[stars.length - 1];
+      if (!s) return null;
+      const before = score;
+      collectStar(s);
+      const idx = stars.indexOf(s);
+      if (idx >= 0) stars.splice(idx, 1);
+      return { points: score - before, combo, unstable: gameTime < unstableUntil };
+    },
+    forceUnstable: (x) => {
+      spawnStar('unstable');
+      const s = stars[stars.length - 1];
+      if (x != null) s.x = x;
+      return s.unstable === true;
+    },
+    unstableToPlayer: () => {
+      const s = stars.find(st => st.unstable);
+      if (!s) return false;
+      s.x = player.x; s.y = player.y;
+      return true;
+    },
+    placeUnstable: (x, y) => {
+      const s = stars.find(st => st.unstable);
+      if (!s) return false;
+      s.x = x; s.y = y;
+      return true;
+    },
+    banner: (title, sub, tone, dur) => showBanner(title, sub, tone, dur),
+    starToPlayer: () => {
+      const s = stars[stars.length - 1];
+      if (!s) return false;
+      s.x = player.x; s.y = player.y;
+      return true;
+    },
+    invuln: (n) => { player.invuln = n == null ? 999 : n; },
+    setScore: (n) => { score = Math.max(0, Math.floor(n) || 0); $('score').textContent = ar(score); },
     give: (type) => applyPower({ type, x: player.x, y: player.y }),
     award: (n) => { awardStars(n); renderHome(); },
     forceBoss: (tier) => spawnBoss(tier || 1),

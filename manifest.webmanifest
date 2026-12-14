@@ -19,10 +19,13 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "screenshot-home.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "الشاشة الرئيسية" },
-    { "src": "screenshot-play.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "اللعب وتدمير النيازك" },
-    { "src": "screenshot-boss.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "معركة الزعيم" },
-    { "src": "screenshot-shop.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "متجر التطويرات" }
+    { "src": "screenshot-home.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "الشاشة الرئيسية وزر ابدأ اللعب" },
+    { "src": "screenshot-play.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "اللعب: صاروخ بين النيازك والنجوم" },
+    { "src": "screenshot-unstable.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "النجمة غير المستقرة ×٢ وموجة النيازك" },
+    { "src": "screenshot-boss.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "معركة زعيم فضائي" },
+    { "src": "screenshot-choice.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "مفترق النجوم: غنائم أم قوة أم أمان" },
+    { "src": "screenshot-shop.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "متجر تطويرات الصاروخ" },
+    { "src": "screenshot-intro.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "تعليمات أول رحلة" }
   ],
   "shortcuts": [
     { "name": "ابدأ اللعب", "short_name": "لعب", "url": "./index.html?autostart=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
