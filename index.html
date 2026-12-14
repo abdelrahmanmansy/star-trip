@@ -126,6 +126,44 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
     linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
   background-size:28px 28px;
 }
+#pauseScreen,#overScreen{background-color:rgba(8,11,14,.86)}
+
+/* ---------- مفترق النجوم ---------- */
+.choice{
+  position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  padding:calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  background:rgba(8,11,14,.9);
+}
+.choice.hidden{display:none}
+.choice-wrap{width:100%;max-width:380px;display:flex;flex-direction:column;gap:9px;text-align:center}
+.choice-kicker{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:'Readex Pro',sans-serif;font-size:9px;letter-spacing:.22em;color:var(--amber)}
+.choice-kicker .ic{width:12px;height:12px}
+.choice h2{font-family:'Readex Pro',sans-serif;font-size:23px;font-weight:600;margin:0;line-height:1.25}
+.choice-sub{font-size:10.5px;color:var(--muted);margin:0 0 3px;line-height:1.6}
+.choice-cards{display:flex;flex-direction:column;gap:8px}
+.choice-card{
+  display:flex;align-items:center;gap:10px;text-align:right;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:10px 11px;color:var(--ink);cursor:pointer;min-height:64px;
+  transition:border-color .15s,background .15s,transform .12s;
+}
+.choice-card:active{transform:scale(.985);background:#151d24}
+.cc-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:6px;background:var(--panel2)}
+.cc-ico .ic{width:19px;height:19px}
+.choice-card .txt{min-width:0;flex:1}
+.choice-card .txt b{display:block;font-size:14px;font-weight:600}
+.choice-card .txt small{display:block;font-size:9.5px;color:var(--muted);line-height:1.55;margin-top:3px}
+.cc-tag{font-size:8px;color:var(--amber2);border:1px solid #4a3a20;border-radius:4px;padding:2px 5px;flex:none}
+.choice-card.tone-amber .cc-ico{color:var(--amber)}
+.choice-card.tone-mint .cc-ico{color:var(--mint)}
+.choice-card.tone-blue .cc-ico{color:var(--blue)}
+.choice-card.tone-violet .cc-ico{color:#a98be0}
+.choice-card.tone-red .cc-ico{color:var(--red)}
+.choice-meter{height:3px;background:#202a32;border-radius:2px;overflow:hidden;margin-top:3px}
+.choice-meter i{display:block;height:100%;width:100%;background:var(--amber);transition:width .1s linear}
+.choice .btn.small{min-height:42px}
+.run-path{font-size:9.5px;color:var(--muted);margin:1px 0 0;display:none;line-height:1.6}
+.run-path.show{display:block}
 .screen.hidden{display:none}
 .screen::-webkit-scrollbar{width:0}
 .panel{width:100%;max-width:420px;display:flex;flex-direction:column;gap:9px;margin:auto;padding:2px 0}
@@ -481,11 +519,23 @@ button.chip .ic{width:11px;height:11px}
         <div class="stat"><b id="overCombo">×١</b><span>أعلى كومبو</span></div>
       </div>
       <p class="tagline" style="margin:0">وصلت إلى المرحلة <b id="overLevel" style="color:var(--amber)">١</b></p>
+      <p class="run-path" id="overPath"></p>
       <button class="btn primary" id="replayBtn"><svg class="ic"><use href="#i-play"/></svg> العب من جديد</button>
       <button class="btn ghost" id="shareBtn"><svg class="ic"><use href="#i-share"/></svg> شارك نتيجتك</button>
       <button class="btn ghost" id="overHomeBtn">الرئيسية</button>
     </div>
   </section>
+
+  <div class="choice hidden" id="choiceScreen" role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-hidden="true">
+    <div class="choice-wrap">
+      <div class="choice-kicker"><svg class="ic"><use href="#i-galaxy"/></svg> مفترق النجوم</div>
+      <h2 id="choiceTitle">اختار طريقك</h2>
+      <p class="choice-sub">كل طريق بيغيّر اللي جاي — القرار قبل ما الوقت يخلص</p>
+      <div class="choice-cards" id="choiceCards"></div>
+      <div class="choice-meter"><i id="choiceFill"></i></div>
+      <button class="btn ghost small" id="choiceSkip" type="button">الطريق الآمن</button>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
   <div id="hint">اسحب بإصبعك للتحرك · النار تلقائية</div>
@@ -816,6 +866,18 @@ const player = { x: 0, y: 0, target: 0, tilt: 0, invuln: 0, r: 13 };
 let stars = [], rocks = [], powerups = [], particles = [], floaters = [], pendingRocks = [];
 let bullets = [], enemyShots = [], boss = null, comet = null, cometTimer = 0, fireTimer = 0.25;
 let bossHpShown = -1;
+
+/* ---------- مفترق النجوم ---------- */
+const CHOICES = [
+  { id: 'loot',    tone: 'amber',  icon: 'star',   title: 'طريق الغنائم',  desc: '٣٠ نجمة و١٥٠ نقطة على طول' },
+  { id: 'safe',    tone: 'mint',   icon: 'heart',  title: 'طريق الأمان',   desc: 'قلب إضافي، أو درع واقٍ لو القلوب كاملة' },
+  { id: 'power',   tone: 'blue',   icon: 'flame',  title: 'طريق القوة',    desc: 'أوفردرايف ١٢ ثانية وشحنة نوفا' },
+  { id: 'rush',    tone: 'red',    icon: 'bolt',   title: 'طريق المخاطرة', desc: '٢٥٠ نقطة فورًا، لكن النيازك أسرع ١٢ ثانية' },
+  { id: 'calm',    tone: 'violet', icon: 'magnet', title: 'طريق الهدوء',   desc: 'نيازك أبطأ ومغناطيس ٨ ثوانٍ' },
+  { id: 'mystery', tone: 'amber',  icon: 'galaxy', title: 'الطريق المجهول', desc: 'صندوق مفاجآت: كنز أو تحدٍّ', rare: true }
+];
+let pendingChoice = false, choiceDelay = 0, choiceTimer = 0, choiceOffers = [];
+let runChoices = [], mysterySeen = false, rushUntil = 0;
 
 function skin() { return SKINS.find(s => s.id === store.skin) || SKINS[0]; }
 function comboMult() { return Math.min(5, 1 + Math.floor(combo / 3)); }
@@ -1201,7 +1263,7 @@ function drawComet() {
   ctx.fillStyle = trail; ctx.beginPath(); ctx.moveTo(-c.r*.48,-c.r*.35); ctx.lineTo(0,-c.r*3.2); ctx.lineTo(c.r*.48,-c.r*.35); ctx.closePath(); ctx.fill();
   drawGlow('#f0c27a',0,0,c.r*1.9,.34); ctx.fillStyle=c.flash>0?'#fff':'#e8a33d'; ctx.strokeStyle='#fff0c5'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.arc(0,0,c.r*.72,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle='#171006'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('★',0,1);
+  ctx.fillStyle='#171006'; ctx.beginPath(); for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?c.r*.2:c.r*.42;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);} ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.38)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,c.r*1.15,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,c.hp/c.maxHp)); ctx.stroke(); ctx.restore();
 }
 
@@ -1489,6 +1551,8 @@ function startGame() {
   showerTimer = 0;
   shake = 0;
   runCommitted = false;
+  pendingChoice = false; choiceDelay = 0; choiceTimer = 0; choiceOffers = [];
+  runChoices = []; mysterySeen = false; rushUntil = 0;
   effectsKey = '';
   fireTimer = 0.3;
   boss = null;
@@ -1558,6 +1622,8 @@ function endRun() {
   $('overStars').textContent = ar(starsCollected);
   $('overCombo').textContent = '×' + ar(maxComboRun);
   $('overLevel').textContent = ar(level);
+  $('overPath').textContent = runChoices.length ? 'مسارك: ' + runChoices.join(' · ') : '';
+  $('overPath').classList.toggle('show', runChoices.length > 0);
   $('newRecord').classList.toggle('show', newRecord);
   $('overScreen').classList.remove('hidden');
   $('hud').classList.add('hidden');
@@ -1570,6 +1636,9 @@ function endRun() {
   $('combo').classList.remove('low');
   $('effects').classList.remove('low');
   $('novaBtn').classList.remove('show');
+  clearTimeout(bannerTimer);
+  $('banner').classList.remove('show');
+  $('hint').classList.remove('show');
   stopMusic();
 }
 
@@ -1580,6 +1649,9 @@ function pauseGame() {
   $('pauseScore').textContent = ar(score);
   $('pauseScreen').classList.remove('hidden');
   $('hud').classList.add('hidden');
+  clearTimeout(bannerTimer);
+  $('banner').classList.remove('show');
+  $('hint').classList.remove('show');
   updateSoundUI();
   sfx('click');
   stopMusic();
@@ -1616,7 +1688,8 @@ function goHome() {
 /* ---------- التوليد ---------- */
 function dangerRank() { return Math.max(level - 1, Math.floor(gameTime / 16)); }
 function rockInterval() {
-  return Math.max(0.32, 0.84 - dangerRank() * 0.065) * rand(0.84, 1.16);
+  const rush = gameTime < rushUntil ? 0.72 : 1;
+  return Math.max(0.32, 0.84 - dangerRank() * 0.065) * rand(0.84, 1.16) * rush;
 }
 function starInterval() {
   return Math.max(0.36, 0.6 - (level - 1) * 0.012) * rand(0.85, 1.15);
@@ -2054,6 +2127,10 @@ function levelUp(n) {
     addFloater(player.x, player.y - 34, '+ قلب', '#e5645c', 18);
   }
   if (n % 5 === 0 && !boss) { comet = null; spawnBoss(Math.floor(n / 5)); }
+  if (n > 3 && n % 4 === 0 && n % 5 !== 0) {
+    pendingChoice = true;
+    choiceDelay = 0.9;
+  }
   refreshHUD();
 }
 
@@ -2075,6 +2152,145 @@ function updateComet(dt) {
   if(comet.shotTimer<=0){const a=Math.atan2(player.y-comet.y,player.x-comet.x);fireEnemyShot(comet.x,comet.y+comet.r*.45,a,170+dangerRank()*12,4.5);comet.shotTimer=Math.max(.62,1.1-dangerRank()*.035);sfx('bossShoot');}
   if(player.invuln<=0&&Math.hypot(comet.x-player.x,comet.y-player.y)<comet.r*.78+player.r){handleHit(comet);if(state!=='playing')return;}
   if(comet&&(comet.time<=0||comet.y>H*.76)){const c=comet;comet=null;burst(c.x,c.y,'#e8a33d',18,180);showBanner('المذنب هرب!','وابل نيازك في الطريق','pink',1500);showerTimer=.65;sfx('warning');}
+}
+
+/* ---------- مفترق النجوم: قرار أم مخاطرة ---------- */
+function pickChoiceOffers() {
+  const mystery = CHOICES.find(c => c.id === 'mystery');
+  const normal = CHOICES.filter(c => c.id !== 'mystery');
+  if (!mysterySeen) {
+    mysterySeen = true;
+    const other = pick(normal);
+    return Math.random() < 0.5 ? [mystery, other] : [other, mystery];
+  }
+  const a = pick(normal);
+  let b = pick(normal);
+  while (b.id === a.id) b = pick(normal);
+  return [a, b];
+}
+
+function openChoice() {
+  if (state !== 'playing') return;
+  pendingChoice = false;
+  state = 'choice';
+  choiceTimer = 7;
+  choiceOffers = pickChoiceOffers();
+  const wrap = $('choiceCards');
+  wrap.innerHTML = choiceOffers.map((o, i) => `
+    <button type="button" class="choice-card tone-${o.tone}" data-i="${i}">
+      <span class="cc-ico">${ico(o.icon)}</span>
+      <span class="txt"><b>${o.title}</b><small>${o.desc}</small></span>
+      ${o.rare ? '<span class="cc-tag">مفاجأة</span>' : ''}
+    </button>`).join('');
+  wrap.querySelectorAll('.choice-card').forEach(btn => {
+    btn.addEventListener('click', () => resolveChoice(+btn.dataset.i));
+  });
+  $('choiceFill').style.width = '100%';
+  $('choiceScreen').classList.remove('hidden');
+  $('choiceScreen').setAttribute('aria-hidden', 'false');
+  $('hud').classList.add('hidden');
+  $('novaBtn').classList.remove('show');
+  $('combo').classList.remove('show');
+  clearTimeout(bannerTimer);
+  $('banner').classList.remove('show');
+  $('hint').classList.remove('show');
+  stopMusic();
+  sfx('level');
+  vibrate(15);
+}
+
+function resolveChoice(i) {
+  if (state !== 'choice') return;
+  const picked = (i >= 0 && choiceOffers[i]) ? choiceOffers[i] : null;
+  $('choiceScreen').classList.add('hidden');
+  $('choiceScreen').setAttribute('aria-hidden', 'true');
+  $('hud').classList.remove('hidden');
+  $('novaBtn').classList.add('show');
+  state = 'playing';
+  choiceTimer = 0;
+  choiceOffers = [];
+  if (picked) {
+    runChoices.push(picked.title);
+    applyChoice(picked.id);
+  } else {
+    showBanner('الطريق الآمن', 'بدون مكافأة — كمّل رحلتك', '', 1400);
+    sfx('click');
+  }
+  startMusic();
+  updateNovaUI();
+  updateEffects(true);
+}
+
+function applyChoice(id) {
+  if (id === 'loot') {
+    awardStars(30);
+    score += 150;
+    addFloater(player.x, player.y - 46, '+٣٠ نجمة', '#e8a33d', 20);
+    showBanner('طريق الغنائم', '+٣٠ نجمة و١٥٠ نقطة', '', 1600);
+    sfx('gold');
+  } else if (id === 'safe') {
+    if (hearts < 4) {
+      hearts++;
+      addFloater(player.x, player.y - 40, '+ قلب', '#e5645c', 18);
+    } else {
+      shield = 1;
+      score += 100;
+      addFloater(player.x, player.y - 40, 'درع + ١٠٠', '#7fb2d6', 18);
+    }
+    renderHearts(true);
+    showBanner('طريق الأمان', hearts >= 4 ? 'درع واقٍ و١٠٠ نقطة' : 'قلب إضافي', '', 1600);
+    sfx('heart');
+  } else if (id === 'power') {
+    overdriveUntil = gameTime + 12;
+    novaCharges = Math.min(3, novaCharges + 1);
+    showBanner('طريق القوة', 'أوفردرايف ١٢ ثانية + شحنة نوفا', '', 1600);
+    sfx('power');
+  } else if (id === 'rush') {
+    rushUntil = gameTime + 12;
+    score += 250;
+    addFloater(player.x, player.y - 40, '+٢٥٠', '#e5645c', 20);
+    showBanner('طريق المخاطرة', 'نيازك أسرع ١٢ ثانية — ٢٥٠ نقطة', 'pink', 1600);
+    sfx('warning');
+  } else if (id === 'calm') {
+    slowUntil = gameTime + 8;
+    magnetUntil = gameTime + 8;
+    showBanner('طريق الهدوء', 'نيازك أبطأ ومغناطيس ٨ ثوانٍ', '', 1600);
+    sfx('shield');
+  } else if (id === 'mystery') {
+    applyMystery();
+  }
+  $('score').textContent = ar(score);
+  updateEffects(true);
+}
+
+function applyMystery() {
+  const roll = Math.random();
+  if (roll < 0.35) {
+    awardStars(80);
+    score += 300;
+    addFloater(player.x, player.y - 46, '+٨٠ نجمة', '#e8a33d', 20);
+    showBanner('كنز المجهول', '+٨٠ نجمة و٣٠٠ نقطة', '', 1700);
+    sfx('gold');
+  } else if (roll < 0.6) {
+    overdriveUntil = gameTime + 18;
+    novaCharges = Math.min(3, novaCharges + 2);
+    showBanner('قوة المجهول', 'أوفردرايف ١٨ ثانية وشحنتا نوفا', '', 1700);
+    sfx('power');
+  } else if (roll < 0.8) {
+    hearts = Math.min(4, hearts + 1);
+    shield = 1;
+    renderHearts(true);
+    showBanner('حماية المجهول', 'قلب ودرع واقٍ', '', 1700);
+    sfx('shield');
+  } else {
+    rushUntil = gameTime + 14;
+    score += 500;
+    addFloater(player.x, player.y - 40, '+٥٠٠', '#e5645c', 20);
+    showBanner('تحدي المجهول', 'نيازك أسرع ١٤ ثانية — ٥٠٠ نقطة', 'pink', 1700);
+    sfx('warning');
+  }
+  updateEffects(true);
+  $('score').textContent = ar(score);
 }
 
 function applyPower(p) {
@@ -2291,6 +2507,10 @@ function updateParticles(dt) {
 
 function updateGame(dt) {
   gameTime += dt;
+  if (choiceDelay > 0) {
+    choiceDelay -= dt;
+    if (choiceDelay <= 0 && pendingChoice) { openChoice(); return; }
+  }
   if (!boss && !comet) {
     challengeTimer -= dt;
     if (challengeTimer <= 0) { queueShower(); challengeTimer = rand(18, 23); }
@@ -2334,6 +2554,8 @@ function hideAllScreens() {
   $('homeScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden');
   $('overScreen').classList.add('hidden');
+  $('choiceScreen').classList.add('hidden');
+  $('choiceScreen').setAttribute('aria-hidden', 'true');
 }
 
 function refreshHUD() {
@@ -2374,6 +2596,7 @@ function updateEffects(force) {
   if (gameTime < magnetUntil) chips.push({ k: 'm' + Math.ceil(magnetUntil - gameTime), h: `<div class="effect">${ico('magnet')} ${ar(Math.ceil(magnetUntil - gameTime))}</div>` });
   if (gameTime < doubleUntil) chips.push({ k: 'd' + Math.ceil(doubleUntil - gameTime), h: `<div class="effect">${ico('double')} ×٢ ${ar(Math.ceil(doubleUntil - gameTime))}</div>` });
   if (gameTime < slowUntil) chips.push({ k: 'w' + Math.ceil(slowUntil - gameTime), h: `<div class="effect">${ico('clock')} ${ar(Math.ceil(slowUntil - gameTime))}</div>` });
+  if (gameTime < rushUntil) chips.push({ k: 'r' + Math.ceil(rushUntil - gameTime), h: `<div class="effect">${ico('bolt')} تسريع ${ar(Math.ceil(rushUntil - gameTime))}</div>` });
   if (gameTime < overdriveUntil) chips.push({ k: 'o' + Math.ceil(overdriveUntil - gameTime), h: `<div class="effect">${ico('flame')} ${ar(Math.ceil(overdriveUntil - gameTime))}</div>` });
   const key = chips.map(c => c.k).join('|');
   if (!force && key === effectsKey) return;
@@ -2597,11 +2820,17 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  bgTime += dt;
-  updateParallax(dt);
   if (state === 'playing') {
+    bgTime += dt;
+    updateParallax(dt);
     updateGame(dt);
     if (combo > 0) updateComboUI();
+  } else if (state === 'choice') {
+    choiceTimer -= dt;
+    $('choiceFill').style.width = clamp(choiceTimer / 7 * 100, 0, 100) + '%';
+    if (choiceTimer <= 0) resolveChoice(-1);
+  } else if (state === 'over' && shake > 0) {
+    shake = Math.max(0, shake - 70 * dt);
   }
   render();
 }
@@ -2662,6 +2891,7 @@ $('restartBtn').addEventListener('click', () => { sfx('click'); startGame(); });
 $('pauseHomeBtn').addEventListener('click', () => { sfx('click'); goHome(); });
 $('overHomeBtn').addEventListener('click', () => { sfx('click'); goHome(); });
 $('novaBtn').addEventListener('click', useNova);
+$('choiceSkip').addEventListener('click', () => resolveChoice(-1));
 
 async function shareScore() {
   const text = `وصلت لـ ${ar(score)} نقطة والمرحلة ${ar(level)} في رحلة النجوم! تقدر تغلبني؟`;
@@ -2838,6 +3068,7 @@ if (location.hash === '#debug') {
       bullets: bullets.length, enemyShots: enemyShots.length,
       novaCharges, novaCool, overdrive: gameTime < overdriveUntil,
       boss: boss ? { hp: boss.hp, maxHp: boss.maxHp, x: Math.round(boss.x), y: Math.round(boss.y), tier: boss.tier, entering: boss.entering } : null,
+      comet: comet ? { hp: comet.hp, maxHp: comet.maxHp, x: Math.round(comet.x), y: Math.round(comet.y) } : null,
       rockList: rocks.map(r => ({ x: Math.round(r.x), y: Math.round(r.y), r: Math.round(r.r), type: r.type, hp: r.hp })),
       player: { x: Math.round(player.x), y: Math.round(player.y) },
       store
@@ -2855,10 +3086,16 @@ if (location.hash === '#debug') {
     give: (type) => applyPower({ type, x: player.x, y: player.y }),
     award: (n) => { awardStars(n); renderHome(); },
     forceBoss: (tier) => spawnBoss(tier || 1),
+    forceComet: () => spawnComet(),
+    hitComet: (n) => { if (comet) damageComet(n || 1, comet.x, comet.y); },
     killBoss: () => defeatBoss(),
     fire: () => fireBullet(),
     nova: () => useNova(),
     up: (n) => levelUp(n || level + 1),
+    choice: openChoice,
+    pick: (i) => resolveChoice(i == null ? -1 : i),
+    choiceInfo: () => ({ open: state === 'choice', timer: Math.round(choiceTimer * 10) / 10, offers: choiceOffers.map(o => o.id), run: runChoices.slice(), rush: gameTime < rushUntil }),
+    applyChoice,
     spend: (n) => { store.stars = Math.max(0, store.stars - n); save(); renderHome(); },
     forcePower: (x, type) => {
       spawnPower();
